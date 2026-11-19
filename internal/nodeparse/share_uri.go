@@ -111,6 +111,11 @@ func parseVMessURI(value string) (Node, error) {
 	return finalize(name, "vmess", canonical)
 }
 
+/*
+parseShadowsocksURI parses a Shadowsocks share URI and percent-decodes its userinfo credentials
+with URL path rules so encoded padding such as %3D survives.
+.agents/notes/implemented/bug-fix/2026-11-19-shadowsocks-credential-percent-decoding.md
+*/
 func parseShadowsocksURI(value string) (Node, error) {
 	payload := strings.TrimPrefix(value, "ss://")
 	fragment := ""
@@ -133,6 +138,9 @@ func parseShadowsocksURI(value string) (Node, error) {
 		return Node{}, errors.New("invalid shadowsocks authority")
 	}
 	credentials := payload[:at]
+	if unescaped, err := url.PathUnescape(credentials); err == nil {
+		credentials = unescaped
+	}
 	if !strings.Contains(credentials, ":") {
 		decoded, ok := decodeBase64([]byte(credentials))
 		if !ok {
