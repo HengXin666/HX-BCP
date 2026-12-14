@@ -84,6 +84,9 @@ proxies:
 
 ### 3. ResolveEgressInterface：Wi-Fi 接口强制绑定导致全部 reset
 
+> 已被推翻: 2026-12-14 复测绑定 wlo1 时 cf-worker 节点正常, 无线跳过已移除, 见
+> `.agents/notes/implemented/bug-fix/2026-12-14-egress-binding-bypasses-host-tun.md`。
+
 **现象**：独立 mihomo 配置相同节点可转发（出口美国 IP），HX-Pxy 托管的
 mihomo 却全部 `connection reset by peer`。
 

@@ -433,7 +433,7 @@ TUIC        VLESS        VMess         WireGuard
 
 ### 与宿主机 TUN 共存
 
-受管 Mihomo 默认从 Linux 主路由表识别物理出口，并写入 `interface-name`，避免上游拨号再次进入 Clash Verge、Mihomo Party 等宿主机 TUN。
+宿主机存在 TUN 设备时，受管 Mihomo 默认从 Linux 主路由表识别物理出口 (有线与 Wi-Fi 一样)，并写入 `interface-name`，避免上游拨号 (含 UDP 与健康检查) 再次进入 Clash Verge、Mihomo Party 等宿主机 TUN。没有 TUN 时不绑定。出口在启动时确定，切换默认网卡后需重启。
 
 ```bash
 # 显式指定物理出口
