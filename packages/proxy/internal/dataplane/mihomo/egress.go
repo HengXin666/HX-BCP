@@ -7,22 +7,35 @@ import (
 	"io"
 	"net"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
 
-const linuxRouteTablePath = "/proc/net/route"
+const (
+	linuxRouteTablePath = "/proc/net/route"
+	linuxSysClassNet    = "/sys/class/net"
+)
 
 // ResolveEgressInterface returns the physical interface that the managed
 // Mihomo process should bind for outbound traffic. Reading /proc/net/route
 // intentionally uses the main routing table, which is not replaced by Clash
-// style policy routing through a TUN device.
+// style policy routing through a TUN device. auto binds nothing when the host
+// has no TUN device, since then nothing can capture the dials.
+// See .agents/notes/implemented/bug-fix/2026-12-14-egress-binding-bypasses-host-tun.md
 func ResolveEgressInterface(value string) (string, error) {
 	value = strings.TrimSpace(value)
 	switch strings.ToLower(value) {
 	case "off", "none", "disabled":
 		return "", nil
 	case "auto":
+		devices, err := net.Interfaces()
+		if err != nil {
+			return "", fmt.Errorf("list host interfaces: %w", err)
+		}
+		if !tunDevicePresent(linuxSysClassNet, devices) {
+			return "", nil
+		}
 		file, err := os.Open(linuxRouteTablePath)
 		if err != nil {
 			return "", fmt.Errorf("open Linux main route table: %w", err)
@@ -46,24 +59,21 @@ func ResolveEgressInterface(value string) (string, error) {
 	if device.Flags&net.FlagLoopback != 0 {
 		return "", fmt.Errorf("egress interface %q is loopback", value)
 	}
-	// 20260821 Wi-Fi 接口（/sys/class/net/<name>/wireless 存在）强制绑定为
-	// mihomo egress 会让出站 WebSocket 被 connection reset（本机 wlo1 实测：
-	// cf-worker 节点全部 reset，去掉 interface-name 后正常）。无线链路受
-	// 省电/漫游影响不稳定，绑定会把转发路由钉死在弱链路上；此时返回空串
-	// 让 mihomo 走系统默认路由，既保留有线场景的隔离，又避免无线误伤。
-	if interfaceIsWireless(device.Name) {
-		return "", nil
-	}
 	return device.Name, nil
 }
 
-// interfaceIsWireless reports whether a Linux interface is a Wi-Fi device.
-// The kernel exposes /sys/class/net/<name>/wireless only for wireless NICs,
-// which is a more reliable signal than IFF_DORMANT (the sysfs flags file
-// does not carry the dormant bit even when iproute2 reports DORMANT).
-func interfaceIsWireless(name string) bool {
-	info, err := os.Stat("/sys/class/net/" + name + "/wireless")
-	return err == nil && info.IsDir()
+// tunDevicePresent reports whether any up interface is a TUN device; the
+// kernel exposes tun_flags under sysfs only for TUN and TAP devices.
+func tunDevicePresent(sysClassNet string, devices []net.Interface) bool {
+	for _, device := range devices {
+		if device.Flags&net.FlagUp == 0 {
+			continue
+		}
+		if _, err := os.Stat(filepath.Join(sysClassNet, device.Name, "tun_flags")); err == nil {
+			return true
+		}
+	}
+	return false
 }
 
 func parseDefaultRouteInterface(reader io.Reader) (string, error) {
