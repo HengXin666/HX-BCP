@@ -107,6 +107,50 @@ func TestParseShadowsocksSIP002(t *testing.T) {
 	}
 }
 
+func TestParseShadowsocksPercentEncodedCredentials(t *testing.T) {
+	encodedUserInfo := strings.ReplaceAll(base64.URLEncoding.EncodeToString([]byte("aes-128-gcm:pass=")), "=", "%3D")
+	cases := []struct {
+		name     string
+		uri      string
+		cipher   string
+		password string
+	}{
+		{
+			name:     "SIP002 userinfo",
+			uri:      "ss://2022-blake3-chacha20-poly1305:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8%3D@example.com:8388#SS-2022",
+			cipher:   "2022-blake3-chacha20-poly1305",
+			password: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+		},
+		{
+			name:     "base64 userinfo padding",
+			uri:      "ss://" + encodedUserInfo + "@example.com:8388#SS",
+			cipher:   "aes-128-gcm",
+			password: "pass=",
+		},
+		{
+			name:     "literal plus is preserved",
+			uri:      "ss://aes-128-gcm:a+b%3Dc@example.com:8388#SS",
+			cipher:   "aes-128-gcm",
+			password: "a+b=c",
+		},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			result, err := Parse([]byte(test.uri))
+			if err != nil {
+				t.Fatalf("Parse() error = %v", err)
+			}
+			if len(result.Nodes) != 1 || len(result.Failures) != 0 {
+				t.Fatalf("unexpected result: %+v", result)
+			}
+			node := result.Nodes[0]
+			if node.Protocol != "ss" || node.Canonical["cipher"] != test.cipher || node.Canonical["password"] != test.password {
+				t.Fatalf("unexpected node: %+v", node)
+			}
+		})
+	}
+}
+
 func TestUnsupportedURIIsRetainedAsFailure(t *testing.T) {
 	result, err := Parse([]byte("unknown://example.com:1234#bad"))
 	if err != nil {
