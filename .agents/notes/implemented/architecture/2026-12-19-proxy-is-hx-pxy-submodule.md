@@ -11,7 +11,7 @@ hx-pxy 的修复要手工 subtree 拉取, 两边经常只更新一边, 源码已
 
 - 统一入口与槽位已并回 hx-pxy (hx-pxy#12), 决策记录随代码在 hx-pxy 的 `.agents/notes/implemented/architecture/2026-11-23-proxy-unified-entry.md`
 - `packages/proxy` 改为指向 hx-pxy main 的 git 子模块 (`branch = main`), 本仓库不再改其中代码
-- `.github/workflows/bump-hx-pxy.yml` 收到 hx-pxy 发来的 `hx-pxy-updated` 事件, 或每 30 分钟定时, 执行 `git submodule update --remote` 并把新指针推到 main
+- 本仓库不跑同步工作流, 也没有定时任务: hx-pxy 的 `sync-consumers` 在它的 main 有新提交时用本仓库的可写 deploy key 直接把子模块指针覆盖成那次提交并推到 main
 - 根 `ci.yml` 的 `proxy` 作业 checkout 带子模块; `proxy-release.yml` 删除, 发版只走 hx-pxy 的 `v*` tag (`install.sh` 本来就从 hx-pxy Releases 下载, 本仓库从未发过 `proxy-v*`)
 - `docs/architecture/proxy-entry.md` 只留指向 hx-pxy `docs/ENTRY.md` 的说明, 不再维护两份
 
@@ -24,5 +24,5 @@ hx-pxy 的修复要手工 subtree 拉取, 两边经常只更新一边, 源码已
 ## Consequences
 
 - 克隆后要 `git submodule update --init packages/proxy`
-- 机器人推送的指针提交不触发本仓库 CI; 代码已在 hx-pxy CI 测过
-- 在 `packages/proxy` 里改代码会在下一次自动更新时被覆盖, 必须去 hx-pxy 提 PR
+- 机器人推送的指针提交会触发本仓库的 push CI
+- 在 `packages/proxy` 里改代码会在下一次同步时被覆盖, 必须去 hx-pxy 提 PR
