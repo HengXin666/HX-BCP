@@ -1,0 +1,4 @@
+[submodule "packages/proxy"]
+	path = packages/proxy
+	url = https://github.com/HengXin666/hx-pxy.git
+	branch = main

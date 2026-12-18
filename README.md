@@ -20,7 +20,7 @@ packages/
   fingerprint/          指纹采集与判定
   fingerprint-audit/    环境质量自检: 出红/黄/绿, 可直接当流水线闸门
   fingerprint-insight/  指纹画像与对比
-  proxy/                统一出口代理 (Go, 由 hx-pxy 并入): 订阅 / 住宅 / 本机出口聚合成一个入口
+  proxy/                统一出口代理 (Go, hx-pxy 子模块, 只在 hx-pxy 仓库改): 订阅 / 住宅 / 本机出口聚合成一个入口
 apps/
   console-web/          控制台 (React + @hx/ui)
 docs/                   架构 / 用法 / 参考
