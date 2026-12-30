@@ -36,6 +36,7 @@ from . import (
     sandbox,
     tlsprobe,
 )
+from .consistency import gate as consistency_gate
 from .profile_rules import effective_languages, effective_timezone, validate_prefs
 from .proxy_link import (
     chromium_proxy_args,
@@ -126,6 +127,8 @@ async def prepare(env, profile_dir: Path, plan=None, cdp_port: int = 0, settings
     view = env.model_copy(deep=True)
     view.fingerprint.language = effective_languages(env, region.get("languages", ""))
     view.fingerprint.timezone = effective_timezone(env, region.get("timezone", ""))
+    gate_warnings: list[str] = []
+    await consistency_gate.check_launch(env, view, region, gate_warnings)
     prep = LaunchPrep(
         env=view,
         profile_dir=profile_dir,
@@ -135,6 +138,7 @@ async def prepare(env, profile_dir: Path, plan=None, cdp_port: int = 0, settings
         config_hash=config_hash(env),
         plan=plan,
         cdp_port=cdp_port,
+        warnings=gate_warnings,
     )
     prep.fonts = fontiso.prepare(
         profile_dir, env.prefs.font_isolation, env.prefs.fonts, env.fingerprint.os

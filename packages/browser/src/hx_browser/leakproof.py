@@ -16,7 +16,10 @@ from . import desktop, display_iso, kernels, sandbox
 
 WEBRTC_REAL = "webrtc_real"
 HOST_LOOPBACK = "host_loopback"
-EXPOSURES = (WEBRTC_REAL, HOST_LOOPBACK)
+# acknowledged at launch rather than computed from the config, see consistency/gate.py
+REGION_MISMATCH = "region_mismatch"
+STANDING_ACKS = (REGION_MISMATCH,)
+EXPOSURES = (WEBRTC_REAL, HOST_LOOPBACK, REGION_MISMATCH)
 ACK_FIELD = "leak_ack"
 SAFE_WEBRTC = "proxy"
 GUARDED_WEBRTC = ("proxy", "disable")
@@ -141,9 +144,13 @@ def force_safe(
         elif not sandbox_blocker(env, headless_default):
             env.prefs.isolation = SANDBOX
             changed.append(name)
-    now = exposures(env)
-    env.leak_ack = [n for n in EXPOSURES if n in now and n in acked]
+    env.leak_ack = kept_acks(exposures(env), acked)
     return changed
+
+
+def kept_acks(now: list[str], acked: set[str]) -> list[str]:
+    """Acks still in force, computed exposures only while exposed, standing acks always."""
+    return [n for n in EXPOSURES if n in acked and (n in now or n in STANDING_ACKS)]
 
 
 def check(env, payload: dict | None, before: list[str] | None = None, headless_default: bool | None = None) -> list[str]:
@@ -160,7 +167,7 @@ def check(env, payload: dict | None, before: list[str] | None = None, headless_d
         if n not in acked and n not in forced and (before is None or n not in before)
     ]
     if not errors:
-        env.leak_ack = [n for n in EXPOSURES if n in now and n in acked]
+        env.leak_ack = kept_acks(now, acked)
     return errors
 
 
