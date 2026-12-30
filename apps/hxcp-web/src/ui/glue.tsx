@@ -77,7 +77,7 @@ export function DataTable<T>(props: {
 			props.columns.map((c) => ({
 				id: c.key,
 				header: () => c.header,
-				cell: (ctx) => (c.render ? c.render(ctx.row.original, ctx.row.index) : null),
+				cell: (ctx) => (c.render ? c.render(ctx.row.original, ctx.row.index) : ((ctx.row.original as Record<string, unknown>)[c.key] as ReactNode) ?? null),
 				enableSorting: false,
 				meta: { width: c.width, align: c.align ?? (c.numeric ? "right" : undefined), className: (c.numeric ? "tabular-nums " : "") + (c.cellClassName ?? ""), headerClassName: c.headerClassName },
 			})),
