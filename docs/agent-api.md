@@ -69,7 +69,7 @@ runtime 里 `cdp_http` 给 Playwright `connectOverCDP`, `cdp_ws` ★ 给 Puppete
 | GET `/environments/{id}/fingerprint/check` | 网页实际读到的 UA, 平台, 语言, 时区, 屏幕, WebGL | fingerprint_check |
 | GET `/environments/{id}/doctor` · POST `/doctor/fix` | 网络, 语言, 时区, 时钟, WebRTC, DNS, 字体体检与修复 | check_profile, repair_profile |
 | GET · POST `/environments/{id}/site-checks[/{kind}]` | 检测站点评分 | |
-| `/consistency/{rules,devices,check,fix,generate}` | 指纹自洽引擎, 契约见 `docs/reference/consistency-api.md` (另一分支) | 由该分支加 |
+| GET `/consistency/{rules,devices}` · POST `/consistency/{check,fix,generate}` · POST `/environments/{id}/consistency/{check,fix}` | 指纹自洽引擎 (已实现): 规则与机型库, 校验, 一键修正, 按出口生成自洽指纹, 契约见 `docs/reference/consistency-api.md` | |
 
 ## 接入配置 ★
 

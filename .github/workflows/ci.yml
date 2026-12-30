@@ -52,6 +52,22 @@ jobs:
               working-directory: packages/fingerprint-audit
               run: uv run python -c "import audit"
 
+    consistency:
+        name: 指纹自洽引擎
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: astral-sh/setup-uv@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+            - name: pytest
+              working-directory: packages/browser
+              run: uv run pytest -q tests/test_consistency.py tests/test_consistency_api.py
+            - name: claude-env score of fixed and generated profiles does not rise
+              working-directory: packages/browser
+              run: uv run python gate/consistency_claude.py --count 30 --egress US | tail -n 1
+
     console:
         name: 控制台构建
         runs-on: ubuntu-latest
