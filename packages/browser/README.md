@@ -9,7 +9,7 @@ Linux 版 Web 服务化浏览器环境管理器(参考 local-browser 二次开�
 - **账号隔离**: 独立 `user-data-dir` + 独立端口 + 独立指纹 + 独立代理
 - **账号包**: 按域名导出登录态(Cookie + 指纹)<100KB, 任意机器导入即恢复登录态
 - **批量注册对接**: 直接导入 ruyipage / Firefox userdir(如 `data/freebuff-register/userdir_*`), 登录态 100% 保留
-- **沙箱隔离** (`prefs.isolation=sandbox`, 需 bwrap): 独立 PID/IPC/UTS/**网络**命名空间 (出网只经本副本代理 relay, 访问不到宿主回环服务, WebRTC/UDP 无路可走)、只给本副本专属的显示 server (Xvfb / Xephyr 嵌套 / Wayland socket)、系统字体白名单、seccomp 拒绝表; 宿主内核仍共享, 详见 `.agents/notes/implemented/feature/2026-10-16-hxbrowser-strict-isolation.md`
+- **沙箱隔离** (`prefs.isolation=sandbox`, 需 bwrap): 独立 PID/IPC/UTS/**网络**命名空间 (出网只经本副本代理 relay, 访问不到宿主回环服务, WebRTC/UDP 无路可走)、只给本副本专属的显示 server (Wayland 桌面上默认只绑 compositor socket, 原生窗口可用显卡与输入法; X11 桌面用 Xephyr 嵌套; 无桌面用 Xvfb)、系统字体白名单、seccomp 拒绝表; 宿主内核仍共享, 详见 `.agents/notes/implemented/feature/2026-10-16-hxbrowser-strict-isolation.md` 与 `2026-12-30-hxbrowser-sandbox-wayland-default.md`
 - **默认防泄漏** (2026-11-15): 新建环境 (含批量 / 模板 / 复制 / 导入 / MCP) 默认 `webrtc_mode=proxy` + 本机能开就开 sandbox (出网只经 relay); 显式放开要在请求体带 `leak_ack: ["webrtc_real" | "host_loopback"]`, 否则拒绝; 导入路径未确认的放开会被拉回守住。判据只在 `leakproof.py`, 环境视图的 `leak` 字段给出当前泄漏面与原因
 - **窗口系统**: 默认 X11 (含 XWayland); `prefs.window_system=wayland` 走原生 Wayland (此时窗口无法被外部定位)
 - **字体隔离** (`prefs.font_isolation=baseline|custom`, 所有内核): 网页只能枚举白名单字体, 中文字体总是保留

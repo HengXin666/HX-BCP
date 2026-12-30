@@ -162,13 +162,13 @@ export function LeakConfirm({ form, set, before }: LeakProps): JSX.Element | nul
 export function AdvancedSection({ form, set, before }: LeakProps): JSX.Element {
 	return (
 		<div className={GRID}>
-			<F label="隔离" auto={before ? undefined : "沙箱"} hint="沙箱里只有经代理这一条出网路径; 本机缺 bwrap 或 Xephyr 时后端自动退回进程隔离并标出原因" wide>
+			<F label="隔离" auto={before ? undefined : "沙箱"} hint="沙箱里只有经代理这一条出网路径; 本机缺 bwrap, 或 X11 桌面上缺 Xephyr 时, 后端自动退回进程隔离并标出原因" wide>
 				<Choice value={form.isolation} onChange={(isolation) => set({ isolation, leak_ok: false })} auto={before ? "沙箱" : "自动 (能开就开沙箱)"} options={[["sandbox", "沙箱 (bwrap)"], ["process", "直连宿主回环 (危险)"]]} />
 			</F>
-			<F label="窗口系统" auto="auto" hint="auto 有 X 时走 X11; Wayland 会话下选 wayland 可直接用显卡, 不再经嵌套窗口">
-				<Choice value={form.window_system} onChange={(window_system) => set({ window_system })} auto="自动 (auto)" options={[["x11", "X11"], ["wayland", "Wayland 原生"]]} />
+			<F label="窗口系统" auto="auto" hint="auto: 沙箱在 Wayland 桌面上直接开原生 Wayland 窗口, 用显卡, 中文输入走桌面输入法; 进程隔离或 X11 桌面走 X11. 选 X11 时下一项生效">
+				<Choice value={form.window_system} onChange={(window_system) => set({ window_system })} auto="自动 (Wayland 桌面上原生)" options={[["x11", "X11"], ["wayland", "Wayland 原生"]]} />
 			</F>
-			<F label="沙箱里的 X11 显示" auto="嵌套" hint="嵌套 (Xephyr) 隔离最严但拿不到显卡, 全程软件渲染, CPU 高且掉帧; 共享 直接用桌面 X, 快但隔离弱">
+			<F label="沙箱里的 X11 显示" auto="嵌套" hint="只在沙箱走 X11 时生效 (X11 桌面, 或上一项选了 X11). 嵌套 (Xephyr) 隔离最严但拿不到显卡, 全程软件渲染, CPU 高且掉帧, 打不了中文; 共享 直接用桌面 X, 快但同一 X 上的程序能互读窗口和键盘">
 				<Choice value={form.sandbox_x11} onChange={(sandbox_x11) => set({ sandbox_x11 })} auto="嵌套 (慢, 软件渲染)" options={[["shared", "共享桌面 X (快, 用显卡)"]]} />
 			</F>
 			<F label="启动 URL" auto="空白页" hint="每行一个" wide>

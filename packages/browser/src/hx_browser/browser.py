@@ -18,7 +18,7 @@
     并在响应里**明说** visible=false + reason。
 
 **绝不假装窗口可见**: visible 的唯一真值来源是 window.window_verdict 的 xdotool
-断言, 且必须**同时**满足「窗口映射了」与「那个 X 是用户桌面」—— 在 Xvfb 上枚举到
+断言 (原生 Wayland 档改用 window.cdp_window_verdict), 且必须**同时**满足「窗口映射了」与「那个 X 是用户桌面」—— 在 Xvfb 上枚举到
 窗口**不算**(那是屏幕外, 用户看不见)。headless 分支连 X 都没有, 不做断言。
 """
 
@@ -32,7 +32,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from . import cdp, desktop, dnsleak, external, guard, kernels, launch_hooks, relay, webkit, window, xvfb
+from . import cdp, desktop, display_iso, dnsleak, external, guard, kernels, launch_hooks, relay, webkit, window, xvfb
 
 # parse_cookies 是 api.py 的既有入口, 在这里再导出保持导入路径不变
 from .cookies import _inject_firefox_cookies, parse_cookies  # noqa: F401
@@ -86,25 +86,6 @@ async def wait_window_verdict(env_id: str, timeout: float = 25.0) -> bool:
         return True
     except Exception:  # noqa: BLE001 — 超时与断言异常都按"没拿到真值"处理
         return False
-
-
-def proxy_args(env: Environment) -> list[str]:
-    """构造 --proxy-server 参数 (旧接口, 仅为外部 import 兼容保留)。
-
-    启动路径已改走 launch_hooks.chromium_args + 本地 relay: Chromium 不解析这里
-    内嵌的 user:pass (见 proxy_link.py 模块头), 带凭据的代理用它必然 407。
-    """
-    p = env.proxy
-    if not p or p.type == "no_proxy" or not p.host:
-        return []
-    scheme = (
-        "socks5" if p.type == "socks5" else ("https" if p.type == "https" else "http")
-    )
-    if p.username:
-        url = f"{scheme}://{p.username}:{p.password}@{p.host}:{p.port}"
-    else:
-        url = f"{scheme}://{p.host}:{p.port}"
-    return ["--proxy-server=" + url]
 
 
 class BrowserManager:
@@ -220,6 +201,10 @@ class BrowserManager:
 
         headless 分支连 X 都没有, 不做断言, reason 由 resolve_display 给出。
         """
+        if (info.display_source_detail or "").startswith(display_iso.WAYLAND_DETAIL):
+            info.visible, info.window_title, why, info.window_id = await window.cdp_window_verdict(info.debug_port)
+            info.reason = "" if info.visible else why
+            return
         if not info.display:
             if not info.reason:
                 info.reason = "本次启动没有 X display, 无法断言窗口可见性"
@@ -365,6 +350,8 @@ class BrowserManager:
         # 可见性只认 plan (desktop.resolve_display 是唯一判据, 见 DisplayPlan.headless)。
         if plan.headless:
             args.append("--headless=new")
+        elif plan.source_detail.startswith(display_iso.WAYLAND_DETAIL):
+            args += [display_iso.OZONE_WAYLAND, *display_iso.ime_args(guard.kernel_major(exe), display_iso.kwin_running())]
         else:
             # ★ 有 X 时必须钉死 x11 后端 (2026-10-02 gh-pool 实测): 留着 WAYLAND_DISPLAY
             #   Chromium 就走 Wayland, xdotool 查不到窗口 -> 「窗口真的存在」无法断言。

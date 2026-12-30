@@ -70,10 +70,10 @@ class ProfilePrefs(BaseModel):
         "process"  # sandbox = bubblewrap 命名空间沙箱 (Linux, 需 bwrap)
     )
     window_system: WindowSystem = (
-        "auto"  # auto/x11 = 既有 X 行为; wayland = 原生 Wayland
+        "auto"  # auto: sandbox on a Wayland desktop goes native Wayland, else x11, see display_iso.wants_wayland
     )
     sandbox_x11: SandboxX11 = (
-        "nested"  # 沙箱 + X 桌面: Xephyr 嵌套 / 显式共享 (见 display_iso)
+        "nested"  # only when the sandbox uses X: Xephyr nested or shared desktop X, see display_iso
     )
     sandbox_gpu: bool = True  # False = 沙箱内拿掉 /dev/dri (软件渲染, WebGL 指纹会变)
     sandbox_seccomp: bool = True  # 沙箱内 seccomp 拒绝表 (见 seccomp_bpf)

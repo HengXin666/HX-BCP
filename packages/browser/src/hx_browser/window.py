@@ -28,12 +28,13 @@ Agent Note: .agents/notes/implemented/feature/2026-10-13-hxbrowser-visible-windo
 
 from __future__ import annotations
 
+import asyncio
 import re
 import shutil
 import subprocess
 import time
 
-from . import xenv
+from . import cdp, xenv
 
 TOOL_XDOTOOL = "xdotool"
 K_DISPLAY = xenv.K_DISPLAY
@@ -254,3 +255,40 @@ def activate_window(pid: int, win_id: str, display: str, xauth: str = "") -> dic
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "window_id": win_id, "err": str(exc)[:160]}
     return {"ok": True, "window_id": win_id, "err": ""}
+
+
+CDP_POLL_S = 0.5
+
+
+async def _cdp_window(debug_port: int) -> tuple[int, dict, str]:
+    conn = await cdp.CdpConnection(await cdp.get_browser_ws(debug_port, 3)).connect(5)
+    try:
+        infos = (await conn.send("Target.getTargets")).get("targetInfos") or []
+        page = next((t for t in infos if t.get("type") == "page"), None)
+        if page is None:
+            return 0, {}, ""
+        got = await conn.send("Browser.getWindowForTarget", {"targetId": page["targetId"]})
+    finally:
+        await conn.close()
+    return int(got.get("windowId") or 0), got.get("bounds") or {}, str(page.get("title") or "")
+
+
+async def cdp_window_verdict(debug_port: int, timeout: float = 20.0) -> tuple[bool, str, str, str]:
+    """Window verdict for a native Wayland window, read over CDP, returns (visible, title, reason, window_id).
+
+    visible needs the browser to report a window with nonzero size for a page target.
+    Agent Note: .agents/notes/implemented/feature/2026-12-30-hxbrowser-sandbox-wayland-default.md
+    """
+    deadline = time.monotonic() + max(timeout, 0.0)
+    why = "CDP 未就绪, 无法确认窗口"
+    while time.monotonic() < deadline:
+        try:
+            win_id, bounds, title = await _cdp_window(debug_port)
+        except Exception as exc:  # noqa: BLE001
+            win_id, bounds, title, why = 0, {}, "", "CDP 读窗口失败: %s" % str(exc)[:120]
+        if win_id and bounds.get("width", 0) > 0 and bounds.get("height", 0) > 0:
+            return True, title, "", "cdp:%d" % win_id
+        if win_id:
+            why = "CDP 报告的窗口尺寸为 0"
+        await asyncio.sleep(CDP_POLL_S)
+    return False, "", why, ""
