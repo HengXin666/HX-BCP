@@ -62,12 +62,27 @@ export const consistencyApi = {
 const TEXT = ["os", "device_type", "user_agent", "language", "timezone", "resolution", "webgl_vendor", "webgl_renderer", "webrtc_mode", "webrtc_public_ip"] as const;
 const NUM = ["color_depth", "hardware_concurrency", "device_memory"] as const;
 
-export function profileOf(f: FpForm, kernel: { kernel: string; browser: string } | null): Profile {
+export function profileOf(f: FpForm, kernel: { kernel: string; browser: string } | null, prefs: Record<string, unknown> = {}): Profile {
 	const fp: Record<string, unknown> = {};
 	for (const k of TEXT) if (f[k]) fp[k] = f[k];
 	for (const k of NUM) if (f[k]) fp[k] = Number(f[k]);
 	if (kernel) Object.assign(fp, kernel);
-	return { fingerprint: fp, prefs: {} };
+	return { fingerprint: fp, prefs: { ...prefs } };
+}
+
+/** patch 里的 prefs.<键> (字体隔离, WebRTC 档位等), 表单没有这些字段, 由对话框另存一份随提交带上. */
+export function patchPrefs(patch: Record<string, unknown>): Record<string, unknown> {
+	const out: Record<string, unknown> = {};
+	for (const [path, v] of Object.entries(patch)) {
+		const [head, key] = path.split(".");
+		if (head === "prefs" && key) out[key] = v;
+	}
+	return out;
+}
+
+/** fix 实际改过的 prefs 字段 (applied 里 field 以 prefs. 开头的), 不搬整份 prefs, 免得把缺省值写回. */
+export function prefsApplied(applied: FixResult["applied"]): Record<string, unknown> {
+	return patchPrefs(Object.fromEntries(applied.filter((a) => a.field.startsWith("prefs.")).map((a) => [a.field, a.to])));
 }
 
 /** 引擎给的 patch (点分路径) 落回表单: 只认 fingerprint.<表单字段>, 其余 (prefs.*) 留给后端. 返回落了几项. */
@@ -89,9 +104,9 @@ export function formFromProfile(p: Profile): Partial<FpForm> {
 	return patchForm(patch);
 }
 
-/** 问题能否一键修: patch 里至少有一项能落回表单. */
+/** 问题能否一键修: patch 里至少有一项能落回表单或 prefs. */
 export function fixable(i: Issue): boolean {
-	return Object.keys(patchForm(i.patch)).length > 0;
+	return Object.keys(patchForm(i.patch)).length > 0 || Object.keys(patchPrefs(i.patch)).length > 0;
 }
 
 export const SEVERITY_TEXT: Record<Severity, string> = { error: "矛盾", warn: "少见", info: "提示" };

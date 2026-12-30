@@ -102,8 +102,8 @@ export function SettingsPage(): JSX.Element {
 			</CardContent>
 			</Card>
 			<div className="flex items-center gap-2">
-				<Button disabled={!dirty || busy} onClick={() => void save()}><Save className="size-4" />{busy ? "保存中" : dirty ? "保存 " + dirty + " 项" : "没有改动"}</Button>
-				{dirty ? <Button variant="ghost" onClick={() => setD({ ...base, api_key: "" })}>还原</Button> : null}
+				<Button data-testid="settings-save" disabled={!dirty || busy} onClick={() => void save()}><Save className="size-4" />{busy ? "保存中" : dirty ? "保存 " + dirty + " 项" : "没有改动"}</Button>
+				{dirty ? <Button data-testid="settings-revert" variant="ghost" onClick={() => setD({ ...base, api_key: "" })}>还原</Button> : null}
 			</div>
 		</div>
 	);

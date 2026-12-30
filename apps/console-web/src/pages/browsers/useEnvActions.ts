@@ -9,7 +9,7 @@ import { parseTags, type DialogState, type DialogValues } from "./EnvDialogs";
 import type { EnvAction } from "./EnvCells";
 import type { FpTarget } from "./FpDialog";
 import type { ProxyTarget } from "./ProxySwapDialog";
-import type { RegionGate } from "./RegionGateDialog";
+import { useRegionGate } from "./useRegionGate";
 
 /** 每行的异步反馈: busy = 请求中 (状态格写 启动中 / 停止中), done = 刚成功 (短暂对勾), fail = 失败 (留着原因, 直到下一次操作). */
 export type RowPhase = { op: string; phase: "busy" | "done" | "fail"; error?: string };
@@ -70,7 +70,7 @@ export function useEnvActions(ctx: {
 	const [dialog, setDialog] = useState<DialogState>(null);
 	const [fp, setFp] = useState<FpTarget>(null);
 	const [proxyFor, setProxyFor] = useState<ProxyTarget>(null);
-	const [gate, setGate] = useState<RegionGate>(null);
+	const region = useRegionGate((id) => ctx.byId.get(id));
 	const [pending, setPending] = useState<Record<string, RowPhase>>({});
 	const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
@@ -102,22 +102,11 @@ export function useEnvActions(ctx: {
 		const out: BatchOutcome = r.ok ? r.data : { done: 0, failed: ids.map((id) => ({ id, error: r.error })) };
 		const bad = new Map(out.failed.map((f) => [f.id, f.error]));
 		for (const id of ids) mark(id, op, bad.has(id) ? "fail" : "done", bad.get(id));
-		if (op === "start") openGate(out.failed);
+		if (op === "start") region.open(out.failed, startOne);
 		report(label, out);
 		ctx.setPicked(new Set());
 		ctx.reload();
 		return out.failed.length === 0;
-	};
-
-	/** 启动失败里属于出口地区闸门的, 收进提示框, 让人选 一键对齐 或 仍然启动. */
-	const openGate = (failed: { id: string; error: string }[]): boolean => {
-		const items = failed.flatMap((f) => {
-			const reason = regionRefusal(f.error);
-			const env = ctx.byId.get(f.id);
-			return reason && env ? [{ env, reason }] : [];
-		});
-		if (items.length) setGate({ items });
-		return items.length > 0;
 	};
 
 	/** 单个启动: 被地区闸门拒绝时不弹红色报错, 改开提示框. */
@@ -126,26 +115,8 @@ export function useEnvActions(ctx: {
 		const r = await envApi.start(env.id);
 		mark(env.id, "start", r.ok ? "done" : "fail", r.ok ? undefined : regionRefusal(r.error) ?? r.error);
 		if (r.ok) toast.success("启动完成");
-		else if (!openGate([{ id: env.id, error: r.error }])) toast.error("启动失败: " + r.error);
+		else if (!region.open([{ id: env.id, error: r.error }], startOne)) toast.error("启动失败: " + r.error);
 		ctx.reload();
-	};
-
-	/** 闸门两条路: align = 按出口对齐写回再启动; force = 记 region_mismatch 确认再启动. */
-	const resolveGate = async (how: "align" | "force"): Promise<void> => {
-		const items = gate?.items ?? [];
-		setBusy(true);
-		const prep = await runBatch(items.map((i) => i.env.id), (id) => {
-			const env = ctx.byId.get(id);
-			return how === "align" ? envApi.align(id) : envApi.ackRegion(id, env?.leak_ack ?? []);
-		});
-		setBusy(false);
-		setGate(null);
-		if (prep.failed.length) toast.error((how === "align" ? "对齐" : "确认") + "失败 " + prep.failed.length + " 个: " + prep.failed[0].error);
-		const ok = items.map((i) => i.env.id).filter((id) => !prep.failed.some((f) => f.id === id));
-		for (const id of ok) {
-			const env = ctx.byId.get(id);
-			if (env) await startOne(env);
-		}
 	};
 
 	const onAction = async (action: EnvAction, env: Env): Promise<void> => {
@@ -237,5 +208,5 @@ export function useEnvActions(ctx: {
 		if (yes && (await run("删除文件夹", () => folderApi.remove(name)))) ctx.pickNode("all");
 	};
 
-	return { busy, dialog, setDialog, fp, setFp, proxyFor, setProxyFor, applyProxy, gate, setGate, resolveGate, pending, onAction, onBatch, onSubmit, onFpSubmit, removeFolder };
+	return { busy, dialog, setDialog, fp, setFp, proxyFor, setProxyFor, applyProxy, region, pending, onAction, onBatch, onSubmit, onFpSubmit, removeFolder };
 }

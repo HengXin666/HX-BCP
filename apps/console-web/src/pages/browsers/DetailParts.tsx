@@ -16,10 +16,10 @@ export function ts(ms: number | undefined | null): string | null {
 }
 
 /** 写按钮: 只读环境一律 disabled, 外层 span 带提示 (disabled 按钮自己收不到悬停). */
-export function WriteButton(props: { ro: boolean; onClick: () => void; busy?: boolean; children: ReactNode; variant?: "outline" | "destructive" | "default" }): JSX.Element {
+export function WriteButton(props: { ro: boolean; onClick: () => void; busy?: boolean; children: ReactNode; variant?: "outline" | "destructive" | "default"; testId?: string }): JSX.Element {
 	return (
 		<span title={props.ro ? RO_HINT : undefined} data-write-btn="" data-ro={props.ro ? "1" : "0"}>
-			<Button size="sm" variant={props.variant ?? "outline"} disabled={props.ro || props.busy} onClick={props.onClick}>
+			<Button size="sm" variant={props.variant ?? "outline"} disabled={props.ro || props.busy} onClick={props.onClick} data-testid={props.testId}>
 				{props.children}
 			</Button>
 		</span>

@@ -1,5 +1,6 @@
 // 控制台的演示后端: 托管构建产物并用内存数据回答 /api/v1/*, 供截图与无后端时试界面. 不是 8325 的替代, 形状以 8325 为准
 // 用法: node scripts/mock-api.mjs <构建目录> [端口, 默认 8941]
+// BCP_CONSISTENCY_URL=http://127.0.0.1:8325 时 /consistency/{check,fix,generate} 转给真实引擎, 否则用下面的演示规则
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
@@ -226,6 +227,10 @@ async function api(method, path, body, q) {
 		const cc = /de\./.test(body.host) ? "DE" : /jp\./.test(body.host) ? "JP" : "US";
 		return ok({ ok: true, ip: "203.0.113." + (body.port % 200), country: cc, city: cc === "US" ? "Chicago" : "", isp: "Example ISP", latency_ms: 120 + (body.port % 100) });
 	}
+	if (process.env.BCP_CONSISTENCY_URL && /^\/consistency\/(check|fix|generate)$/.test(path)) {
+		const res = await fetch(process.env.BCP_CONSISTENCY_URL + "/api/v1" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+		return [res.status, await res.json()];
+	}
 	if (path === "/consistency/check") return ok(check(body.profile ?? {}, body.context));
 	if (path === "/consistency/fix") return ok(fix(body.profile ?? {}, body.context));
 	if (path === "/consistency/generate") {
@@ -244,6 +249,28 @@ async function api(method, path, body, q) {
 	if (path === "/settings") return ok({ human_loopback: state.humanLoopback, data_dir: "~/.bcp", api_port: 8325, cdp_base_port: 9300, api_key: state.apiKey, default_headless: false, auto_cleanup: true, kernel_paths: { blink: "", gecko: "", webkit: "" } });
 	if (path === "/extensions" && method === "GET") return ok({ list: state.extensions });
 	if (path === "/templates" && method === "GET") return ok({ list: state.templates });
+	if (path === "/connect") {
+		const url = "http://127.0.0.1:8325/mcp";
+		return ok({ base_url: "http://127.0.0.1:8325", openapi: "http://127.0.0.1:8325/openapi.json", project: "<project>", headers: { "x-api-key": "${HXB_API_KEY}", "x-bcp-project": "<project>" }, mcp: {
+			mcp_json: JSON.stringify({ mcpServers: { "hx-browser": { type: "http", url, headers: { "x-api-key": "${HXB_API_KEY}" } } } }, null, 2),
+			claude_code: 'claude mcp add --transport http hx-browser ' + url + ' --header "x-api-key: $HXB_API_KEY"',
+			codex_toml: '[mcp_servers.hx-browser]\nurl = "' + url + '"\nenv_http_headers = { "x-api-key" = "HXB_API_KEY" }',
+			note: "every tool call carries project=<project>; export HXB_API_KEY first",
+		} });
+	}
+	if ((r = m(/^\/environments\/([^/]+)\/connect$/))) {
+		const e = state.envs.find((x) => x.id === r[1]);
+		if (!e) return [404, { code: 404, msg: "环境不存在" }];
+		const http = e.runtime?.cdp_http ?? "";
+		const head = 'H = {"x-api-key": os.environ["HXB_API_KEY"], "X-BCP-Project": "' + (e.project || "<project>") + '"}';
+		return ok({ running: !!e.runtime, cdp_http: http, cdp_ws: http ? http.replace("http", "ws") + "/devtools/browser/mock" : "", cdp_port: e.runtime?.debug_port ?? 0, snippets: {
+			playwright_python: ["import os, httpx", "from playwright.sync_api import sync_playwright", head, 'rt = httpx.post("http://127.0.0.1:8325/api/v1/environments/' + e.id + '/start", headers=H, timeout=180).json()["data"]["runtime"]', "with sync_playwright() as p:", '    browser = p.chromium.connect_over_cdp(rt["cdp_http"])', "    page = browser.contexts[0].pages[0]", '    page.goto("https://example.com")'].join("\n"),
+			playwright_node: 'import { chromium } from "playwright";\n// ...start ' + e.id + ', then chromium.connectOverCDP(rt.cdp_http)',
+			puppeteer: 'import puppeteer from "puppeteer-core";\n// ...start ' + e.id + ', then puppeteer.connect({ browserWSEndpoint: rt.cdp_ws })',
+			playwright_mcp_json: http ? JSON.stringify({ mcpServers: { ["playwright-" + e.id]: { command: "npx", args: ["@playwright/mcp@latest", "--cdp-endpoint", http] } } }, null, 2) : null,
+			chrome_devtools_mcp_json: http ? JSON.stringify({ mcpServers: { ["devtools-" + e.id]: { command: "npx", args: ["chrome-devtools-mcp@latest", "--browserUrl", http] } } }, null, 2) : null,
+		} });
+	}
 	if (path === "/access" && method === "GET") return ok({
 		base: "http://127.0.0.1:8325", api_key: state.apiKey, headers: { "x-api-key": "<api_key>", "x-bcp-project": "<project>" },
 		project_rule: "^[a-z0-9][a-z0-9_-]{0,63}$", agent_paths: ["/api/v1/environments", "/api/v1/consistency/*", "/api/v1/environments/{id}/* (only its own project)"],

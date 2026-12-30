@@ -26,7 +26,6 @@ import { EnvToolbar } from "./EnvToolbar";
 import { FolderRail } from "./FolderRail";
 import { FpDialog } from "./FpDialog";
 import { ProxySwapDialog } from "./ProxySwapDialog";
-import { RegionGateDialog } from "./RegionGateDialog";
 import { ImportDialog, type ImportKind } from "./ImportDialog";
 import { PageActions } from "./PageActions";
 import { PageSkeleton } from "./PageSkeleton";
@@ -216,7 +215,7 @@ export function BrowsersPage(props: { params: URLSearchParams; onParams: (q: Rec
 					title={crumbs(scope).join(" / ")}
 					desc={desc}
 					right={writeButtons}
-					extra={<Button size="sm" variant="outline" className="lg:hidden" onClick={() => setRailSheet(true)}><PanelLeft className="size-4" />分组</Button>}
+					extra={<Button data-testid="rail-open" size="sm" variant="outline" className="lg:hidden" onClick={() => setRailSheet(true)}><PanelLeft className="size-4" />分组</Button>}
 				/>
 				<PulseBar items={pulses} onPick={onPulse} />
 				<EnvToolbar query={query} tags={tags} kernelOptions={kernelOptions} exitOptions={exitOptions} total={page.total} onChange={(p) => setParams(p)} />
@@ -256,7 +255,7 @@ export function BrowsersPage(props: { params: URLSearchParams; onParams: (q: Rec
 			<ChainSheet env={chainEnv} onClose={() => setChainId("")} checks={checks} />
 			<EnvDialog state={dialog} folders={humanFolders} kernels={kernels} busy={busy} onClose={() => setDialog(null)} onSubmit={(s, v) => void act.onSubmit(s, v)} />
 			<ImportDialog kind={importKind} onClose={() => setImportKind(null)} onDone={reload} />
-			<RegionGateDialog gate={act.gate} busy={busy} onClose={() => act.setGate(null)} onAlign={() => void act.resolveGate("align")} onForce={() => void act.resolveGate("force")} />
+			{act.region.dialog}
 			<ProxySwapDialog target={act.proxyFor} busy={busy} onClose={() => act.setProxyFor(null)} onApply={(ids, link) => void act.applyProxy(ids, link)} />
 			<FpDialog target={act.fp} folders={humanFolders} kernels={kernels} busy={busy} onClose={() => act.setFp(null)} onSubmit={(t, b) => void act.onFpSubmit(t, b)} />
 		</div>

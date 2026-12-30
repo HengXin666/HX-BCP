@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { CircleAlert, CircleCheck, Dices, Info, Wand2 } from "lucide-react";
 import { Badge, Button, Spinner, toast } from "../../ui";
-import { SEVERITY_TEXT, consistencyApi, fixable, formFromProfile, patchForm, profileOf, type CheckResult, type Egress, type Issue, type Severity } from "../../lib/consistency";
+import { SEVERITY_TEXT, consistencyApi, fixable, formFromProfile, patchForm, patchPrefs, prefsApplied, profileOf, type CheckResult, type Egress, type Issue, type Severity } from "../../lib/consistency";
 import type { FpForm } from "../../lib/fp-form";
 
 const TONE: Record<Severity, "destructive" | "warning" | "secondary"> = { error: "destructive", warn: "warning", info: "secondary" };
@@ -35,8 +35,21 @@ function IssueRow(props: { i: Issue; onFix: (i: Issue) => void }): JSX.Element {
 	);
 }
 
-export function ConsistencyPanel(props: { form: FpForm; set: (p: Partial<FpForm>) => void; kernel: { kernel: string; browser: string } | null; egress: Egress | null }): JSX.Element {
-	const profile = useMemo(() => profileOf(props.form, props.kernel), [props.form, props.kernel]);
+export function ConsistencyPanel(props: {
+	form: FpForm;
+	set: (p: Partial<FpForm>) => void;
+	prefs: Record<string, unknown>;
+	setPrefs: (p: Record<string, unknown>) => void;
+	kernel: { kernel: string; browser: string } | null;
+	egress: Egress | null;
+}): JSX.Element {
+	const profile = useMemo(() => profileOf(props.form, props.kernel, props.prefs), [props.form, props.kernel, props.prefs]);
+	const apply = (patch: Record<string, unknown>): void => {
+		const f = patchForm(patch);
+		const p = patchPrefs(patch);
+		if (Object.keys(f).length) props.set(f);
+		if (Object.keys(p).length) props.setPrefs(p);
+	};
 	const key = JSON.stringify([profile, props.egress]);
 	const [res, setRes] = useState<CheckResult | null>(null);
 	const [demo, setDemo] = useState(false);
@@ -68,6 +81,8 @@ export function ConsistencyPanel(props: { form: FpForm; set: (p: Partial<FpForm>
 		setBusy("");
 		if (!r.ok) return void toast.error("一键修正失败: " + r.error);
 		props.set(formFromProfile(r.data.profile));
+		const p = prefsApplied(r.data.applied);
+		if (Object.keys(p).length) props.setPrefs(p);
 		toast.success(r.data.applied.length ? "已修正 " + r.data.applied.length + " 处" + (r.data.remaining.some((i) => i.severity !== "info") ? ", 剩下的需要人工处理" : "") : "没有可自动修正的项");
 	};
 
@@ -104,7 +119,7 @@ export function ConsistencyPanel(props: { form: FpForm; set: (p: Partial<FpForm>
 			{err ? <p className="t-aux text-destructive" role="alert">{"自洽检查失败: " + err}</p> : null}
 			{issues.length ? (
 				<ul className="flex flex-col divide-y divide-border/60">
-					{issues.map((i) => <IssueRow key={i.rule + i.field} i={i} onFix={(x) => props.set(patchForm(x.patch))} />)}
+					{issues.map((i) => <IssueRow key={i.rule + i.field} i={i} onFix={(x) => apply(x.patch)} />)}
 				</ul>
 			) : res ? (
 				<p className="t-aux text-muted-foreground">UA, 平台, 屏幕, 硬件, 语言时区与出口互相对得上</p>

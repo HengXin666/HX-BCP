@@ -24,7 +24,7 @@ export function PageActions(props: {
 			</Button>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<Button size="sm" variant="outline" aria-label="导入" data-import-menu="">
+					<Button data-testid="import-menu" size="sm" variant="outline" aria-label="导入" data-import-menu="">
 						<Import className="size-4 sm:hidden" />
 						<span className="hidden sm:inline">导入</span>
 						<ChevronDown className="size-4" />
@@ -37,7 +37,7 @@ export function PageActions(props: {
 			</DropdownMenu>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<Button size="sm" variant="outline" aria-label="文件夹操作">
+					<Button data-testid="folder-menu" size="sm" variant="outline" aria-label="文件夹操作">
 						<Folder className="size-4 sm:hidden" />
 						<span className="hidden sm:inline">文件夹</span>
 						<ChevronDown className="size-4" />

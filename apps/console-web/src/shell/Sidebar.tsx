@@ -71,7 +71,7 @@ export function Sidebar(props: {
 					{collapsed ? null : <span className="truncate">人类通道</span>}
 				</span>
 				{props.onToggle ? (
-					<Button size="icon-sm" variant="ghost" onClick={props.onToggle} aria-label={collapsed ? "展开侧栏" : "收起侧栏"} title={(collapsed ? "展开侧栏" : "收起侧栏") + "  [ "}>
+					<Button data-testid="sidebar-toggle" size="icon-sm" variant="ghost" onClick={props.onToggle} aria-label={collapsed ? "展开侧栏" : "收起侧栏"} title={(collapsed ? "展开侧栏" : "收起侧栏") + "  [ "}>
 						{collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
 					</Button>
 				) : null}

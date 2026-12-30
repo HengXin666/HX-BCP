@@ -46,17 +46,21 @@ export function FpDialog(props: {
 	const [form, setForm] = useState<FpForm>(fresh);
 	const [step, setStep] = useState(0);
 	const [exit, setExit] = useState<ExitCheck | null>(null);
+	/** 自洽修正改到的 prefs (字体隔离, WebRTC 档位等), 表单里没有这些字段, 提交时并进 body.prefs (后端按键合并). */
+	const [extraPrefs, setExtraPrefs] = useState<Record<string, unknown>>({});
 	// 只在打开或换目标时重置; 内核列表会轮询, 不能因此冲掉输入
 	// eslint-disable-next-line react-hooks/exhaustive-deps
-	useEffect(() => (setForm(fresh()), setStep(0), setExit(null)), [target]);
+	useEffect(() => (setForm(fresh()), setStep(0), setExit(null), setExtraPrefs({})), [target]);
 	const env = target?.mode === "edit" ? target.env : null;
+	const prefs = useMemo(() => ({ ...(env?.prefs ?? {}), ...extraPrefs }), [env, extraPrefs]);
 	const egress = egressOf(exit, env);
 	const kernel = kernelPatch(props.kernels.find((k) => k.id === form.kernel));
 
 	const set = (patch: Partial<FpForm>): void => setForm((f) => ({ ...f, ...patch }));
 	const issues = problems(form, before);
 	const kernelOk = !form.kernel || props.kernels.some((k) => k.id === form.kernel && k.available);
-	const body = bodyOf(form, before, props.kernels);
+	const formBody = bodyOf(form, before, props.kernels);
+	const body = Object.keys(extraPrefs).length ? { ...formBody, prefs: { ...((formBody.prefs as Record<string, unknown> | undefined) ?? {}), ...extraPrefs } } : formBody;
 	const empty = target?.mode === "edit" && Object.keys(body).length === 0;
 	const canSubmit = !props.busy && issues.length === 0 && kernelOk && !empty;
 	const lockFamily = target?.mode === "edit" ? envFamily(target.env, props.kernels) : undefined;
@@ -98,7 +102,7 @@ export function FpDialog(props: {
 						</TabsContent>
 					</div>
 				</Tabs>
-				<ConsistencyPanel form={form} set={set} kernel={kernel} egress={egress} />
+				<ConsistencyPanel form={form} set={set} prefs={prefs} setPrefs={(p) => setExtraPrefs((x) => ({ ...x, ...p }))} kernel={kernel} egress={egress} />
 				<LeakConfirm form={form} set={set} before={before} />
 				{issues.length ? <p className="t-aux text-destructive" role="alert">{issues.join("; ")}</p> : null}
 				<DialogFooter className="flex-row items-center sm:justify-between">

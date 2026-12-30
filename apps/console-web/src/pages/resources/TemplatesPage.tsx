@@ -64,8 +64,8 @@ function TplDialog(props: { target: Edit; busy: boolean; onClose: () => void; on
 					<Row label="启动页" hint="一行一个"><Textarea className="h-20 font-mono t-aux" value={urls} onChange={(e) => setUrls(e.target.value)} /></Row>
 				</div>
 				<DialogFooter>
-					<Button variant="outline" onClick={props.onClose}>取消</Button>
-					<Button disabled={!name.trim() || bad || props.busy} onClick={() => props.onSubmit(body())}>{props.busy ? "保存中" : "保存"}</Button>
+					<Button data-testid="tpl-cancel" variant="outline" onClick={props.onClose}>取消</Button>
+					<Button data-testid="tpl-submit" disabled={!name.trim() || bad || props.busy} onClick={() => props.onSubmit(body())}>{props.busy ? "保存中" : "保存"}</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>
@@ -104,8 +104,8 @@ function ApplyDialog(props: { item: TemplateItem | null; onClose: () => void; on
 					<Input inputMode="numeric" className="w-24" value={String(count)} onChange={(e) => setCount(Math.min(50, Number(e.target.value.replace(/\D/g, "")) || 0))} />
 				</Row>
 				<DialogFooter>
-					<Button variant="outline" onClick={props.onClose}>取消</Button>
-					<Button disabled={busy || (ids.length === 0 && count === 0)} onClick={() => void apply()}>{busy ? "应用中" : "应用"}</Button>
+					<Button data-testid="tpl-apply-cancel" variant="outline" onClick={props.onClose}>取消</Button>
+					<Button data-testid="tpl-apply-submit" disabled={busy || (ids.length === 0 && count === 0)} onClick={() => void apply()}>{busy ? "应用中" : "应用"}</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>
@@ -142,9 +142,9 @@ export function TemplatesPage(): JSX.Element {
 			width: "7.5rem",
 			render: (t) => (
 				<div className="flex justify-end gap-1">
-					<IconBtn label="应用到环境" onClick={() => setApplyTo(t)}><Stamp className="size-4" /></IconBtn>
-					<IconBtn label="编辑" onClick={() => setEdit({ mode: "edit", item: t })}><Pencil className="size-4" /></IconBtn>
-					<IconBtn label="删除" onClick={() => void confirmRemove("模板", t.name, () => templateApi.remove(t.id), { key: KEYS.templates, id: t.id }).then((ok) => ok && res.reload())}><Trash2 className="size-4" /></IconBtn>
+					<IconBtn testId={"templates-apply-" + t.id} label="应用到环境" onClick={() => setApplyTo(t)}><Stamp className="size-4" /></IconBtn>
+					<IconBtn testId={"templates-edit-" + t.id} label="编辑" onClick={() => setEdit({ mode: "edit", item: t })}><Pencil className="size-4" /></IconBtn>
+					<IconBtn testId={"templates-delete-" + t.id} label="删除" onClick={() => void confirmRemove("模板", t.name, () => templateApi.remove(t.id), { key: KEYS.templates, id: t.id }).then((ok) => ok && res.reload())}><Trash2 className="size-4" /></IconBtn>
 				</div>
 			),
 		},
@@ -154,7 +154,7 @@ export function TemplatesPage(): JSX.Element {
 	return (
 		<div className="flex min-w-0 flex-col gap-3" data-res-page="templates">
 			<ResToolbar query={q} onQuery={setQ} placeholder="搜索名称, 说明, 指纹" count={rows.length}>
-				<Button size="sm" onClick={() => setEdit({ mode: "create" })}><Plus className="size-4" />新建模板</Button>
+				<Button data-testid="tpl-create" size="sm" onClick={() => setEdit({ mode: "create" })}><Plus className="size-4" />新建模板</Button>
 			</ResToolbar>
 			<DataTable columns={cols} rows={rows} rowKey={(t) => t.id} loading={res.loading && !res.result} empty={<ResEmpty kind="模板" query={q} onClear={() => setQ("")} hint="把常用的指纹与启动页存成模板, 新建或改环境时套用" onCreate={() => setEdit({ mode: "create" })} />} bare />
 			<TplDialog target={edit} busy={busy} onClose={() => setEdit(null)} onSubmit={(b) => void save(b)} />

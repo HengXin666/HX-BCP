@@ -40,10 +40,10 @@ export function OrphansPage(): JSX.Element {
 		<div className="flex min-w-0 flex-col gap-3" data-sys-page="orphans" data-orphan-count={list.length}>
 			<div className="flex flex-wrap items-center gap-2">
 				<span className="t-body tabular-nums">{"孤儿进程 " + list.length + " 个, 涉及环境 " + envs.size + " 个"}</span>
-				<Button size="sm" variant="outline" className="ml-auto" onClick={res.reload}><RotateCw className="size-4" />重新扫描</Button>
-				<Button size="sm" variant="destructive" disabled={!list.length} onClick={() => void cleanup()}><Eraser className="size-4" />全部清理</Button>
+				<Button data-testid="orphans-rescan" size="sm" variant="outline" className="ml-auto" onClick={res.reload}><RotateCw className="size-4" />重新扫描</Button>
+				<Button data-testid="orphans-cleanup" size="sm" variant="destructive" disabled={!list.length} onClick={() => void cleanup()}><Eraser className="size-4" />全部清理</Button>
 			</div>
-			<DataTable columns={cols} rows={list} rowKey={(o) => String(o.pid)} loading={res.loading && !res.result} empty={<EmptyState text="没有孤儿进程" hint="每个在跑的浏览器都有人认领" action={<Button size="sm" variant="outline" onClick={res.reload}><RotateCw className="size-4" />重新扫描</Button>} />} bare />
+			<DataTable columns={cols} rows={list} rowKey={(o) => String(o.pid)} loading={res.loading && !res.result} empty={<EmptyState text="没有孤儿进程" hint="每个在跑的浏览器都有人认领" action={<Button data-testid="orphans-empty-rescan" size="sm" variant="outline" onClick={res.reload}><RotateCw className="size-4" />重新扫描</Button>} />} bare />
 		</div>
 	);
 }

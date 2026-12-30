@@ -41,7 +41,7 @@ function SortHeader(props: { label: string; col: SortKey; query: EnvQuery; onSor
 	const on = props.query.sort === props.col;
 	const Icon = !on ? ArrowUpDown : props.query.dir === "asc" ? ArrowUp : ArrowDown;
 	return (
-		<Button variant="ghost" size="xs" className="-ml-2 t-micro text-muted-foreground hover:text-foreground" onClick={() => props.onSort(props.col)}>
+		<Button data-testid={"sort-" + props.col} variant="ghost" size="xs" className="-ml-2 t-micro text-muted-foreground hover:text-foreground" onClick={() => props.onSort(props.col)}>
 			{props.label}
 			<Icon className={"size-4" + (on ? "" : " opacity-40")} />
 		</Button>

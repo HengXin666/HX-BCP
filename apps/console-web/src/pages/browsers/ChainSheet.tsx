@@ -80,7 +80,7 @@ function Body(props: { env: Env; checks: ExitChecks }): JSX.Element {
 				impact={SEG_IMPACT.exit}
 				action={
 					key ? (
-						<Button size="sm" variant="outline" disabled={checking} onClick={() => void run([{ key, proxy: env.proxy ?? null }])}>
+						<Button data-testid="chain-check-exit" size="sm" variant="outline" disabled={checking} onClick={() => void run([{ key, proxy: env.proxy ?? null }])}>
 							{checking ? <LoaderCircle className="size-4 animate-spin" /> : <RotateCw className="size-4" />}
 							{checking ? "检测中" : "重新检测"}
 						</Button>

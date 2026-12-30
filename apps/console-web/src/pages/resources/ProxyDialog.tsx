@@ -74,8 +74,8 @@ export function ProxyDialog(props: { target: ProxyTarget; busy: boolean; onClose
 					</div>
 				</div>
 				<DialogFooter>
-					<Button variant="outline" onClick={props.onClose}>取消</Button>
-					<Button disabled={!valid || props.busy} onClick={() => props.onSubmit(v)}>{props.busy ? "保存中" : "保存"}</Button>
+					<Button data-testid="proxy-cancel" variant="outline" onClick={props.onClose}>取消</Button>
+					<Button data-testid="proxy-submit" disabled={!valid || props.busy} onClick={() => props.onSubmit(v)}>{props.busy ? "保存中" : "保存"}</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>

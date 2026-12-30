@@ -82,7 +82,7 @@ export function OverviewPage(props: { go: Go }): JSX.Element {
 							<div key={t.key} className="flex items-center gap-2" data-todo={t.key}>
 								<Badge variant={t.tone}>{t.tone === "destructive" ? "紧急" : "注意"}</Badge>
 								<span className="min-w-0 flex-1 truncate">{t.text}</span>
-								<Button size="sm" variant="ghost" onClick={() => props.go(...t.to)}>
+								<Button data-testid={"todo-" + t.key} size="sm" variant="ghost" onClick={() => props.go(...t.to)}>
 									{t.action}
 								</Button>
 							</div>
@@ -95,7 +95,7 @@ export function OverviewPage(props: { go: Go }): JSX.Element {
 				<CardContent className="flex flex-col gap-1 p-4">
 					<div className="flex items-baseline">
 						<span className="t-card">最近打开</span>
-						<Button size="sm" variant="ghost" className="ml-auto" onClick={() => props.go(["browsers"])}>
+						<Button data-testid="overview-all-browsers" size="sm" variant="ghost" className="ml-auto" onClick={() => props.go(["browsers"])}>
 							全部浏览器
 						</Button>
 					</div>

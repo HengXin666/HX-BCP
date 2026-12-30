@@ -135,8 +135,8 @@ export function EnvDialog(props: {
 					) : null}
 				</div>
 				<DialogFooter>
-					<Button variant="ghost" onClick={props.onClose}>取消</Button>
-					<Button
+					<Button data-testid="env-dialog-cancel" variant="ghost" onClick={props.onClose}>取消</Button>
+					<Button data-testid="env-dialog-submit"
 						variant="primary"
 						disabled={!canSubmit}
 						onClick={() => (state ? props.onSubmit(state, { ...values, name: values.name.trim() }) : undefined)}

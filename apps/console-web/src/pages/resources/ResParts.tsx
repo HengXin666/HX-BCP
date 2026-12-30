@@ -23,13 +23,13 @@ export function ResToolbar(props: { query: string; onQuery: (q: string) => void;
  */
 export function ResEmpty(props: { kind: string; query: string; onClear: () => void; hint: string; onCreate: () => void }): JSX.Element {
 	if (props.query.trim())
-		return <EmptyState text={"没有匹配的" + props.kind} hint="换个关键字试试" action={<Button size="sm" variant="outline" onClick={props.onClear}>清除搜索</Button>} />;
-	return <EmptyState text={props.kind + "库是空的"} hint={props.hint} action={<Button size="sm" onClick={props.onCreate}><Plus className="size-4" />{"新建" + props.kind}</Button>} />;
+		return <EmptyState text={"没有匹配的" + props.kind} hint="换个关键字试试" action={<Button data-testid="res-clear-search" size="sm" variant="outline" onClick={props.onClear}>清除搜索</Button>} />;
+	return <EmptyState text={props.kind + "库是空的"} hint={props.hint} action={<Button data-testid="res-create-empty" size="sm" onClick={props.onCreate}><Plus className="size-4" />{"新建" + props.kind}</Button>} />;
 }
 
-export function IconBtn(props: { label: string; onClick: () => void; children: ReactNode; disabled?: boolean }): JSX.Element {
+export function IconBtn(props: { label: string; onClick: () => void; children: ReactNode; disabled?: boolean; testId?: string }): JSX.Element {
 	return (
-		<Button size="icon-sm" variant="ghost" title={props.label} aria-label={props.label} disabled={props.disabled} onClick={props.onClick}>
+		<Button size="icon-sm" variant="ghost" title={props.label} aria-label={props.label} disabled={props.disabled} onClick={props.onClick} data-testid={props.testId}>
 			{props.children}
 		</Button>
 	);

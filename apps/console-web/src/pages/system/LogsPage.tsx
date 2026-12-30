@@ -67,7 +67,7 @@ export function LogsPage(): JSX.Element {
 					<Switch checked={live} onCheckedChange={(v) => (setFrozen(v ? null : latest), setLive(v))} aria-label="自动滚动" />
 					{live ? "自动刷新并滚到最新" : "已冻结"}
 				</label>
-				<Button size="sm" variant="outline" onClick={() => (setFrozen(null), res.reload())}><RotateCw className="size-4" />刷新</Button>
+				<Button data-testid="logs-refresh" size="sm" variant="outline" onClick={() => (setFrozen(null), res.reload())}><RotateCw className="size-4" />刷新</Button>
 				<span className="ml-auto t-aux tabular-nums text-muted-foreground">{lines.length + " / " + data.length + " 条"}</span>
 			</div>
 			{lines.length ? (
@@ -75,9 +75,9 @@ export function LogsPage(): JSX.Element {
 					<VirtualList items={lines} getKey={(l) => l.id} renderItem={(l) => <LogRow l={l} />} estimateSize={30} followOutput={live} className="h-full" />
 				</div>
 			) : q ? (
-				<EmptyState text="没有匹配的日志" hint="换个关键字试试" action={<Button size="sm" variant="outline" onClick={() => setQ("")}>清除搜索</Button>} />
+				<EmptyState text="没有匹配的日志" hint="换个关键字试试" action={<Button data-testid="logs-clear-search" size="sm" variant="outline" onClick={() => setQ("")}>清除搜索</Button>} />
 			) : (
-				<EmptyState text="后端还没有记录任何操作" action={<Button size="sm" variant="outline" onClick={() => (setFrozen(null), res.reload())}><RotateCw className="size-4" />刷新</Button>} />
+				<EmptyState text="后端还没有记录任何操作" action={<Button data-testid="logs-refresh-empty" size="sm" variant="outline" onClick={() => (setFrozen(null), res.reload())}><RotateCw className="size-4" />刷新</Button>} />
 			)}
 		</div>
 	);

@@ -122,7 +122,7 @@ export function GlobalChain(): JSX.Element {
 					state={es}
 					action={
 						ups.length ? (
-							<Button size="sm" variant="outline" className="self-start" disabled={checks.pending.size > 0} onClick={() => void run(ups.map(([key, v]) => ({ key, proxy: v.proxy })))}>
+							<Button data-testid="chain-check-all" size="sm" variant="outline" className="self-start" disabled={checks.pending.size > 0} onClick={() => void run(ups.map(([key, v]) => ({ key, proxy: v.proxy })))}>
 								{checks.pending.size ? <LoaderCircle className="size-4 animate-spin" /> : <RotateCw className="size-4" />}
 								{checks.pending.size ? "检测中 " + checks.pending.size : "重新检测全部"}
 							</Button>

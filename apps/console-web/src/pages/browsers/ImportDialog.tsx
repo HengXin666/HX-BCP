@@ -84,8 +84,8 @@ export function ImportDialog(props: { kind: ImportKind | null; onClose: () => vo
 					{err ? <p className="t-aux text-destructive" role="alert">{err}</p> : null}
 				</div>
 				<DialogFooter>
-					<Button variant="outline" onClick={props.onClose}>取消</Button>
-					<Button disabled={!ready || busy} onClick={() => void submit()}>{busy ? "导入中" : "导入"}</Button>
+					<Button data-testid="import-cancel" variant="outline" onClick={props.onClose}>取消</Button>
+					<Button data-testid="import-submit" disabled={!ready || busy} onClick={() => void submit()}>{busy ? "导入中" : "导入"}</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>

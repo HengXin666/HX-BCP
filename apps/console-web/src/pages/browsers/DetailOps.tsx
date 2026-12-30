@@ -74,10 +74,10 @@ export function CacheTab(props: { env: Env; ro: boolean }): JSX.Element {
 					]}
 				/>
 				<div className="flex flex-wrap gap-2">
-					<WriteButton ro={props.ro} busy={busy || st?.status === "running"} onClick={() => void run("挂载缓存", () => detailApi.hxcpStart(id))}>
+					<WriteButton testId="hxcp-attach" ro={props.ro} busy={busy || st?.status === "running"} onClick={() => void run("挂载缓存", () => detailApi.hxcpStart(id))}>
 						<Play className="size-4" />挂载
 					</WriteButton>
-					<WriteButton ro={props.ro} busy={busy || st?.status !== "running"} onClick={() => void run("卸载缓存", () => detailApi.hxcpStop(id))}>
+					<WriteButton testId="hxcp-detach" ro={props.ro} busy={busy || st?.status !== "running"} onClick={() => void run("卸载缓存", () => detailApi.hxcpStop(id))}>
 						<Square className="size-4" />卸载
 					</WriteButton>
 				</div>
@@ -104,7 +104,7 @@ export function CacheTab(props: { env: Env; ro: boolean }): JSX.Element {
 					))}
 				</div>
 				<div>
-					<WriteButton ro={props.ro} busy={busy || types.size === 0} variant="destructive" onClick={() => void clear()}>
+					<WriteButton testId="cache-clear" ro={props.ro} busy={busy || types.size === 0} variant="destructive" onClick={() => void clear()}>
 						<Eraser className="size-4" />清理所选
 					</WriteButton>
 				</div>
@@ -145,7 +145,7 @@ export function PackTab(props: { env: Env; ro: boolean }): JSX.Element {
 				<Input type="password" autoComplete="new-password" value={password} disabled={props.ro} onChange={(e) => setPassword(e.target.value)} />
 			</label>
 			<div>
-				<WriteButton ro={props.ro} busy={busy} variant="default" onClick={() => void exportPack()}>
+				<WriteButton testId="pack-export" ro={props.ro} busy={busy} variant="default" onClick={() => void exportPack()}>
 					<Download className="size-4" />{busy ? "导出中" : "导出并下载"}
 				</WriteButton>
 			</div>

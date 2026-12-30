@@ -76,7 +76,7 @@ export function SiteChecks(props: { env: Env }): JSX.Element {
 				const right = (
 					<>
 						<Head s={s} />
-						<Button size="sm" variant="outline" disabled={busy !== "" || s.state === "running"} onClick={() => void run(kind)} data-check-run={kind}>
+						<Button data-testid={"site-check-" + kind} size="sm" variant="outline" disabled={busy !== "" || s.state === "running"} onClick={() => void run(kind)} data-check-run={kind}>
 							<Play className="size-4" />{s.state === "running" ? "检测中" : s.state === "idle" ? "开始检测" : "重新检测"}
 						</Button>
 					</>
