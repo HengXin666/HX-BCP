@@ -15,6 +15,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--host", default="127.0.0.1", help="listen host (default 127.0.0.1, 0.0.0.0 opens it to the LAN)")
     s.add_argument("--port", type=int, default=None, help="listen port (default from settings, 8325)")
     s.add_argument("--reload", action="store_true", help="dev auto-reload")
+    from .consistency import cli as consistency_cli
+
+    consistency_cli.add_parser(sub)
     return p
 
 
@@ -50,4 +53,8 @@ def unlock_line(port: int) -> str:
 def main(argv: list[str] | None = None) -> int:
     """hxb 入口, 解析参数后启动服务."""
     args = build_parser().parse_args(argv)
+    if args.cmd == "consistency":
+        from .consistency import cli as consistency_cli
+
+        return consistency_cli.run(args)
     return serve(args.host, args.port, args.reload)

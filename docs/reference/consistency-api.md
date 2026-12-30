@@ -133,6 +133,18 @@ body `{"probe_egress": false}`. 用已存环境做 profile. 出口取值顺序: 
 
 body `{"probe_egress": false, "apply": false}`. 响应同 fix 加 `egress_source`; `apply=true` 时把修正写回环境 (要写权限), 运行中的环境下次启动生效
 
+## 启动闸门
+
+环境用自定义上游代理 (P 层或任意外部代理) 启动时, 服务端先按该环境自己的代理路径探测出口, 时区或语言与出口有 error 级矛盾 (`timezone.egress`, `language.egress`) 就拒绝启动, 错误信息形如
+
+```
+指纹与代理出口不自洽, 已拒绝启动: 时区与出口 US America/Chicago 不一致: Asia/Tokyo. 一键对齐: POST /api/v1/environments/<id>/consistency/fix {"apply": true}, 或把语言与时区设为跟随出口 IP; 确认要这样启动请在 leak_ack 里带上 region_mismatch
+```
+
+- 直连与系统代理不拦 (出口就是宿主)
+- 探测失败不拦, 记一条 warning
+- 界面的 "对齐并启动" = 调一次 fix `apply=true` 再启动; "仍然启动" = 把 `region_mismatch` 加进环境的 `leak_ack` (PUT /environments/{id}) 再启动
+
 ## 命令行
 
 ```sh

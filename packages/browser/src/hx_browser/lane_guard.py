@@ -34,7 +34,7 @@ AGENT_PATHS = {
     "/api/v1/clock",
     "/api/v1/skill",
 }
-AGENT_PREFIXES = ("/api/v1/folders",)
+AGENT_PREFIXES = ("/api/v1/folders", "/api/v1/consistency/")
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 HTTP_STATUS = {"project_required": 400, "human_token_required": 401, "lane_forbidden": 403}
 FORBIDDEN_ENV = "this lane may not operate this browser, agent sees only its own project, human reads agent browsers only"
