@@ -223,8 +223,11 @@ def _fp_json_for(
     """构造注入用的 FP 字典 —— 扩展路径与 CDP 路径共用同一份定义 (单一真源)。"""
     from . import kernels  # 局部导入, 避免循环依赖
     from .cloak import seed_for  # 局部导入, 与 build_fingerprint_extension 同一个 seed 来源
+    from .consistency import derive  # 局部导入, derive 反过来引用本模块的 default_dpr
 
     fp = env.fingerprint
+    family = kernels.family_of(env)
+    major = int(kernel_major(exe) or 0) if exe and family == kernels.BLINK else 0
     vendor, renderer = webgl_pair(env)
     resolution = parse_resolution(fp.resolution) or (1280, 820)
     width, height = resolution
@@ -239,7 +242,7 @@ def _fp_json_for(
         "languages": [x for x in (fp.language or "en-US,en").split(",") if x]
         or ["en-US", "en"],
         "hardware_concurrency": fp.hardware_concurrency or 0,
-        "device_memory": fp.device_memory or 0,
+        "device_memory": derive.reported_memory(fp.device_memory, family, major),
         "max_touch_points": 0 if fp.device_type == "desktop" else 5,
         "width": width,
         "height": height,
