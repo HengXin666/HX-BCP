@@ -5,8 +5,8 @@
  * 新建浏览器 / 新建文件夹 / 导入 / 打开环境 都在这里落地. 数据全走 lib 的带缓存读接口, 写操作由 lib 失效缓存.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "react";
-import { PanelLeft } from "lucide-react";
-import { Badge, Button, CollapsibleRail, EmptyState, Sheet, SheetContent, SheetHeader, SheetTitle, toast } from "@hx/ui";
+import { PanelLeft, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Badge, Button, EmptyState, Sheet, SheetContent, SheetHeader, SheetTitle, toast } from "../../ui";
 import { listEnvs, listFolders, type Env } from "../../lib/api";
 import { listen, type Command } from "../../lib/bus";
 import { chainOf, exitStateOf, upstreamKey } from "../../lib/chain";
@@ -25,6 +25,7 @@ import { selectable, type EnvAction } from "./EnvTable";
 import { EnvToolbar } from "./EnvToolbar";
 import { FolderRail } from "./FolderRail";
 import { FpDialog } from "./FpDialog";
+import { ProxySwapDialog } from "./ProxySwapDialog";
 import { ImportDialog, type ImportKind } from "./ImportDialog";
 import { PageActions } from "./PageActions";
 import { PageSkeleton } from "./PageSkeleton";
@@ -62,7 +63,9 @@ function PulseBar(props: { items: Pulse[]; onPick: (p: Partial<EnvQuery>, active
 }
 
 export function BrowsersPage(props: { params: URLSearchParams; onParams: (q: Record<string, string>) => void }): JSX.Element {
-	const envs = usePoll(listEnvs);
+	// 有启动中 / 停止中的行时 1 秒一拉, 状态变化及时出现; 平时 5 秒
+	const [fast, setFast] = useState(false);
+	const envs = usePoll(listEnvs, fast ? 1000 : 5000);
 	const folders = usePoll(listFolders);
 	const kernelList = usePoll(listKernels, 30000);
 	const paths = usePoll(kernelPaths, 30000);
@@ -150,6 +153,8 @@ export function BrowsersPage(props: { params: URLSearchParams; onParams: (q: Rec
 
 	const reload = (): void => (envs.reload(), folders.reload());
 	const act = useEnvActions({ byId, picked, setPicked, kernels, reload, pickNode });
+	const transitioning = Object.values(act.pending).some((p) => p.phase === "busy");
+	useEffect(() => setFast(transitioning), [transitioning]);
 	const { busy, dialog, setDialog } = act;
 	const onAction = (a: EnvAction, e: Env): void => (a === "detail" ? openDetail(e.id) : void act.onAction(a, e));
 
@@ -198,16 +203,19 @@ export function BrowsersPage(props: { params: URLSearchParams; onParams: (q: Rec
 		<PendingContext.Provider value={act.pending}>
 		<div className="flex min-w-0 items-start gap-4" data-page="browsers">
 			<div className={RAIL_BOX}>
-				<CollapsibleRail className="h-full" collapsed={railCollapsed} onToggle={() => setRailCollapsed((c) => !c)} width={RAIL_WIDTH} toggleLabel="分组栏">
-					{(wide) => (wide ? <div className="h-full min-h-0">{rail}</div> : null)}
-				</CollapsibleRail>
+				<div className="flex h-full min-h-0 flex-col gap-1 transition-[width] duration-200 motion-reduce:transition-none" style={{ width: railCollapsed ? "2.25rem" : RAIL_WIDTH }} data-rail-collapsed={String(railCollapsed)}>
+					<Button size="icon-sm" variant="ghost" className="self-end" onClick={() => setRailCollapsed((c) => !c)} aria-label={railCollapsed ? "展开分组栏" : "收起分组栏"} data-testid="rail-toggle">
+						{railCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+					</Button>
+					{railCollapsed ? null : <div className="min-h-0 flex-1">{rail}</div>}
+				</div>
 			</div>
 			<div className="flex min-w-0 flex-1 flex-col gap-3">
 				<PageTitle
 					title={crumbs(scope).join(" / ")}
 					desc={desc}
 					right={writeButtons}
-					extra={<Button size="sm" variant="outline" className="lg:hidden" onClick={() => setRailSheet(true)}><PanelLeft className="size-4" />分组</Button>}
+					extra={<Button data-testid="rail-open" size="sm" variant="outline" className="lg:hidden" onClick={() => setRailSheet(true)}><PanelLeft className="size-4" />分组</Button>}
 				/>
 				<PulseBar items={pulses} onPick={onPulse} />
 				<EnvToolbar query={query} tags={tags} kernelOptions={kernelOptions} exitOptions={exitOptions} total={page.total} onChange={(p) => setParams(p)} />
@@ -247,6 +255,8 @@ export function BrowsersPage(props: { params: URLSearchParams; onParams: (q: Rec
 			<ChainSheet env={chainEnv} onClose={() => setChainId("")} checks={checks} />
 			<EnvDialog state={dialog} folders={humanFolders} kernels={kernels} busy={busy} onClose={() => setDialog(null)} onSubmit={(s, v) => void act.onSubmit(s, v)} />
 			<ImportDialog kind={importKind} onClose={() => setImportKind(null)} onDone={reload} />
+			{act.region.dialog}
+			<ProxySwapDialog target={act.proxyFor} busy={busy} onClose={() => act.setProxyFor(null)} onApply={(ids, link) => void act.applyProxy(ids, link)} />
 			<FpDialog target={act.fp} folders={humanFolders} kernels={kernels} busy={busy} onClose={() => act.setFp(null)} onSubmit={(t, b) => void act.onFpSubmit(t, b)} />
 		</div>
 		</PendingContext.Provider>

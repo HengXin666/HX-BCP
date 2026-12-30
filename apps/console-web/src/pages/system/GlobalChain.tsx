@@ -1,7 +1,7 @@
 /** 全局链路: 浏览器服务 8325 -> 缓存代理 8898 -> 上游出口 -> 目标站点, 每段的实况与数字. 缺的数据写未上报. */
 import { useEffect, useMemo, type JSX, type ReactNode } from "react";
 import { LoaderCircle, RotateCw } from "lucide-react";
-import { Button, Skeleton, EmptyState } from "@hx/ui";
+import { Button, Skeleton, EmptyState } from "../../ui";
 import { cacheStats, listEnvs, listProxies, serviceStatus, type CacheStats } from "../../lib/api";
 import { STATE_TEXT, distribution, fmtBytes, fmtPct, hitRate, upstreamKey, type SegKey, type SegState } from "../../lib/chain";
 import { usePoll, useExitChecks } from "../../lib/hooks";
@@ -122,7 +122,7 @@ export function GlobalChain(): JSX.Element {
 					state={es}
 					action={
 						ups.length ? (
-							<Button size="sm" variant="outline" className="self-start" disabled={checks.pending.size > 0} onClick={() => void run(ups.map(([key, v]) => ({ key, proxy: v.proxy })))}>
+							<Button data-testid="chain-check-all" size="sm" variant="outline" className="self-start" disabled={checks.pending.size > 0} onClick={() => void run(ups.map(([key, v]) => ({ key, proxy: v.proxy })))}>
 								{checks.pending.size ? <LoaderCircle className="size-4 animate-spin" /> : <RotateCw className="size-4" />}
 								{checks.pending.size ? "检测中 " + checks.pending.size : "重新检测全部"}
 							</Button>
@@ -135,11 +135,13 @@ export function GlobalChain(): JSX.Element {
 								const r = results[k];
 								const st: SegState = checks.pending.has(k) ? "warn" : !r ? "na" : r.ok ? "ok" : "bad";
 								return (
-									<li key={k} className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1 transition-colors duration-150 hover:bg-accent/40" data-upstream={k} data-state={st}>
-										<StateBadge state={st} text={checks.pending.has(k) ? "检测中" : undefined} />
-										<span className="min-w-0 flex-1 truncate font-mono" title={k}>{k.replace(/^.*:\/\//, "")}</span>
-										<span className="shrink-0 tabular-nums text-muted-foreground">{v.n} 环境</span>
-										<span className="w-[9.5rem] shrink-0 truncate text-right font-mono tabular-nums" title={r?.ok ? r.isp : r?.error}>
+									<li key={k} className="flex min-w-0 flex-col gap-0.5 rounded-md px-2 py-1 transition-colors duration-150 hover:bg-accent/40" data-upstream={k} data-state={st}>
+										<span className="flex min-w-0 items-center gap-2">
+											<StateBadge state={st} text={checks.pending.has(k) ? "检测中" : undefined} />
+											<span className="min-w-0 flex-1 truncate font-mono" title={k}>{k.replace(/^.*:\/\//, "")}</span>
+											<span className="shrink-0 tabular-nums text-muted-foreground">{v.n} 环境</span>
+										</span>
+										<span className="truncate pl-1 font-mono tabular-nums text-muted-foreground" title={r?.ok ? r.isp : r?.error}>
 											{r?.ok ? r.ip + " " + (r.country ?? "") + " " + r.latency_ms + "ms" : r ? "不通" : "未检测"}
 										</span>
 									</li>

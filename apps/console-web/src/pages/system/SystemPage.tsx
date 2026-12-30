@@ -1,7 +1,7 @@
 /** 系统页: 六个子页 (状态, 内核, 外部接入, 日志, 孤儿进程, 设置) 用 NavTabs 切换, 子页名在 hash 路由第二段, 如 #/system/logs. */
 import type { JSX } from "react";
 import { Activity, Cpu, Ghost, PlugZap, ScrollText, Settings2 } from "lucide-react";
-import { NavTabs } from "@hx/ui";
+import { NavTabs } from "../../ui";
 import { PageTitle } from "../PageTitle";
 import { AccessPage } from "./AccessPage";
 import { KernelsPage } from "./KernelsPage";

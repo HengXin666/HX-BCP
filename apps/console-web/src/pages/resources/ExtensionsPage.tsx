@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState, type JSX } from "react";
 import { Link2, Pencil, Plus, Trash2 } from "lucide-react";
-import { Badge, Button, DataTable, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, EmptyState, Input, type DataTableColumn } from "@hx/ui";
+import { Badge, Button, DataTable, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, EmptyState, Input, type DataTableColumn } from "../../ui";
 import { extensionApi, type ExtensionBody, type ExtensionItem } from "../../lib/api-res";
 import { KEYS } from "../../lib/cache";
 import { usePoll } from "../../lib/hooks";
@@ -40,8 +40,8 @@ function ExtDialog(props: { target: Edit; busy: boolean; onClose: () => void; on
 					<Row label="平台" hint="逗号或空格分隔, 如 google youtube"><Input value={plats} onChange={(e) => setPlats(e.target.value)} /></Row>
 				</div>
 				<DialogFooter>
-					<Button variant="outline" onClick={props.onClose}>取消</Button>
-					<Button disabled={!name.trim() || !path.trim() || props.busy} onClick={() => props.onSubmit({ name: name.trim(), path: path.trim(), categories: splitList(cats), platforms: splitList(plats) })}>
+					<Button data-testid="ext-cancel" variant="outline" onClick={props.onClose}>取消</Button>
+					<Button data-testid="ext-submit" disabled={!name.trim() || !path.trim() || props.busy} onClick={() => props.onSubmit({ name: name.trim(), path: path.trim(), categories: splitList(cats), platforms: splitList(plats) })}>
 						{props.busy ? "保存中" : "保存"}
 					</Button>
 				</DialogFooter>
@@ -73,8 +73,8 @@ function BindDialog(props: { item: ExtensionItem | null; onClose: () => void; on
 				{error ? <p className="t-aux text-destructive">{"环境列表不可达: " + error}</p> : null}
 				<EnvPicker envs={envs} value={ids} onChange={setIds} />
 				<DialogFooter>
-					<Button variant="outline" onClick={props.onClose}>取消</Button>
-					<Button disabled={busy} onClick={() => void save()}>{busy ? "保存中" : "保存绑定 (" + ids.length + ")"}</Button>
+					<Button data-testid="ext-bind-cancel" variant="outline" onClick={props.onClose}>取消</Button>
+					<Button data-testid="ext-bind-submit" disabled={busy} onClick={() => void save()}>{busy ? "保存中" : "保存绑定 (" + ids.length + ")"}</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>
@@ -111,9 +111,9 @@ export function ExtensionsPage(): JSX.Element {
 			width: "7.5rem",
 			render: (x) => (
 				<div className="flex justify-end gap-1">
-					<IconBtn label="绑定到环境" onClick={() => setBind(x)}><Link2 className="size-4" /></IconBtn>
-					<IconBtn label="编辑" onClick={() => setEdit({ mode: "edit", item: x })}><Pencil className="size-4" /></IconBtn>
-					<IconBtn label="删除" onClick={() => void confirmRemove("扩展", x.name, () => extensionApi.remove(x.id), { key: KEYS.extensions, id: x.id }).then((ok) => ok && res.reload())}><Trash2 className="size-4" /></IconBtn>
+					<IconBtn testId={"extensions-bind-" + x.id} label="绑定到环境" onClick={() => setBind(x)}><Link2 className="size-4" /></IconBtn>
+					<IconBtn testId={"extensions-edit-" + x.id} label="编辑" onClick={() => setEdit({ mode: "edit", item: x })}><Pencil className="size-4" /></IconBtn>
+					<IconBtn testId={"extensions-delete-" + x.id} label="删除" onClick={() => void confirmRemove("扩展", x.name, () => extensionApi.remove(x.id), { key: KEYS.extensions, id: x.id }).then((ok) => ok && res.reload())}><Trash2 className="size-4" /></IconBtn>
 				</div>
 			),
 		},
@@ -123,7 +123,7 @@ export function ExtensionsPage(): JSX.Element {
 	return (
 		<div className="flex min-w-0 flex-col gap-3" data-res-page="extensions">
 			<ResToolbar query={q} onQuery={setQ} placeholder="搜索名称, 路径, 分类" count={rows.length}>
-				<Button size="sm" onClick={() => setEdit({ mode: "create" })}><Plus className="size-4" />新建扩展</Button>
+				<Button data-testid="ext-create" size="sm" onClick={() => setEdit({ mode: "create" })}><Plus className="size-4" />新建扩展</Button>
 			</ResToolbar>
 			<DataTable columns={cols} rows={rows} rowKey={(x) => x.id} loading={res.loading && !res.result} empty={<ResEmpty kind="扩展" query={q} onClear={() => setQ("")} hint="添加一个解压后的扩展目录, 再绑定到环境" onCreate={() => setEdit({ mode: "create" })} />} bare />
 			<ExtDialog target={edit} busy={busy} onClose={() => setEdit(null)} onSubmit={(b) => void save(b)} />

@@ -5,7 +5,7 @@
  */
 import { useEffect, useState, type JSX } from "react";
 import { Check, FlaskConical, RotateCw, Save, Star, X } from "lucide-react";
-import { Badge, Button, Card, CardContent, EmptyState, InputField, toast } from "@hx/ui";
+import { Badge, Button, Card, CardContent, EmptyState, InputField, toast } from "../../ui";
 import { PageLoading } from "../PageLoading";
 import { usePoll } from "../../lib/hooks";
 import { FAMILIES, FAMILY, FEATURE_LABEL, kernelApi, kernelsDetail, missingText, platformTag, type Kernel, type KernelFeatures, type ProbeResult } from "../../lib/kernels";
@@ -87,10 +87,10 @@ function KernelRow(props: { k: Kernel; onChanged: () => void }): JSX.Element {
 				<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
 					<InputField className="min-w-0 flex-1 font-mono" value={path} onChange={setPath} placeholder={PLACEHOLDER[k.id] ?? "留空 = 自动探测, 或填可执行文件绝对路径"} aria-label={k.label + " 路径"} onKeyDown={(e) => (e.key === "Enter" && dirty ? void save(path.trim()) : undefined)} />
 					<div className="flex shrink-0 gap-2">
-						<Button size="sm" disabled={!dirty || busy !== ""} onClick={() => void save(path.trim())}><Save className="size-4" />保存</Button>
-						{k.configured ? <Button size="sm" variant="ghost" disabled={busy !== ""} onClick={() => void save("")}>清除</Button> : null}
-						<Button size="sm" variant="outline" disabled={busy !== ""} onClick={() => void runProbe()}><FlaskConical className="size-4" />{busy === "probe" ? "检测中" : "检测"}</Button>
-						<Button size="sm" variant="outline" disabled={!k.available || !!k.default || busy !== ""} onClick={() => void makeDefault()}><Star className="size-4" />设为默认</Button>
+						<Button data-testid={"kernel-save-" + k.id} size="sm" disabled={!dirty || busy !== ""} onClick={() => void save(path.trim())}><Save className="size-4" />保存</Button>
+						{k.configured ? <Button data-testid={"kernel-clear-" + k.id} size="sm" variant="ghost" disabled={busy !== ""} onClick={() => void save("")}>清除</Button> : null}
+						<Button data-testid={"kernel-probe-" + k.id} size="sm" variant="outline" disabled={busy !== ""} onClick={() => void runProbe()}><FlaskConical className="size-4" />{busy === "probe" ? "检测中" : "检测"}</Button>
+						<Button data-testid={"kernel-default-" + k.id} size="sm" variant="outline" disabled={!k.available || !!k.default || busy !== ""} onClick={() => void makeDefault()}><Star className="size-4" />设为默认</Button>
 					</div>
 				</div>
 				{probe ? <span className={"t-aux " + (probe.ok ? "text-success-fg" : "text-destructive")} data-kernel-probe={String(probe.ok)}>{probeLine(probe)}</span> : null}
@@ -113,7 +113,7 @@ export function KernelsPage(): JSX.Element {
 				<span className="t-body tabular-nums">{"可用 " + usable + " / 共 " + kernels.length + " 个内核"}</span>
 				<span className="t-aux text-muted-foreground">{"新建默认: " + (def ? def.label : "无可用内核")}</span>
 				<span className="t-aux text-muted-foreground" title={"Chromium: " + (inherit.blink || "未设") + "\nFirefox: " + (inherit.gecko || "未设")}>{"未指定内核的旧环境 " + inherit.envs + " 个, 继承设置页的两个路径"}</span>
-				<Button size="sm" variant="outline" className="ml-auto" onClick={res.reload}><RotateCw className="size-4" />重新探测</Button>
+				<Button data-testid="kernels-reprobe" size="sm" variant="outline" className="ml-auto" onClick={res.reload}><RotateCw className="size-4" />重新探测</Button>
 			</div>
 			{FAMILIES.map((fam) => {
 				const list = kernels.filter((k) => k.family === fam);

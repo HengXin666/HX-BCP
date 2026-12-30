@@ -1,5 +1,5 @@
 import { useContext, type JSX } from "react";
-import { Badge, RadioGroup, RadioGroupItem } from "@hx/ui";
+import { Badge, RadioGroup, RadioGroupItem } from "../../ui";
 import type { Env } from "../../lib/api";
 import { FAMILIES, FAMILY, KernelContext, familyStyle, missingText, platformTag, speaksCdp, type Family, type Kernel } from "../../lib/kernels";
 

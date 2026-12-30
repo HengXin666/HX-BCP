@@ -1,6 +1,6 @@
 /** 代理的新建与编辑表单. 顶部可粘贴整行代理串, 解析后填进下面各字段; 编辑时密码留空表示不改. */
 import { useEffect, useState, type JSX } from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@hx/ui";
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../ui";
 import type { ProxyBody, ProxyItem } from "../../lib/api-res";
 import { parseProxyLine } from "../../lib/proxy-parse";
 import { Row } from "./ResParts";
@@ -74,8 +74,8 @@ export function ProxyDialog(props: { target: ProxyTarget; busy: boolean; onClose
 					</div>
 				</div>
 				<DialogFooter>
-					<Button variant="outline" onClick={props.onClose}>取消</Button>
-					<Button disabled={!valid || props.busy} onClick={() => props.onSubmit(v)}>{props.busy ? "保存中" : "保存"}</Button>
+					<Button data-testid="proxy-cancel" variant="outline" onClick={props.onClose}>取消</Button>
+					<Button data-testid="proxy-submit" disabled={!valid || props.busy} onClick={() => props.onSubmit(v)}>{props.busy ? "保存中" : "保存"}</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>

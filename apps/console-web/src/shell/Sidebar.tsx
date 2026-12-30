@@ -4,16 +4,16 @@
  */
 import type { JSX } from "react";
 import { PanelLeftClose, PanelLeftOpen, ShieldCheck } from "lucide-react";
-import { Button, SidebarNavItemButton, type SidebarNavBadge } from "@hx/ui";
+import { Badge, Button } from "../ui";
 import { NAV, type NavItem } from "./nav";
 import type { ShellStats } from "./useShellStats";
 
-function badgeOf(item: NavItem, stats: ShellStats): SidebarNavBadge | undefined {
-	if (item.id === "browsers" && stats.running) return { text: String(stats.running), variant: "count" };
-	if (item.id === "live" && stats.running) return { text: String(stats.running), variant: "count" };
-	if (item.id === "trash" && stats.trash) return { text: String(stats.trash), variant: "count" };
-	if (item.id === "orphans" && stats.orphans) return { text: String(stats.orphans), variant: "count" };
-	return undefined;
+/** 导航项右侧计数: 在跑数, 最近删除数, 孤儿进程数; 0 不显示. */
+function countOf(item: NavItem, stats: ShellStats): number {
+	if (item.id === "browsers" || item.id === "live") return stats.running ?? 0;
+	if (item.id === "trash") return stats.trash;
+	if (item.id === "orphans") return stats.orphans;
+	return 0;
 }
 
 export function Sidebar(props: {
@@ -32,7 +32,7 @@ export function Sidebar(props: {
 				</span>
 				{collapsed ? null : (
 					<span className="flex min-w-0 flex-col">
-						<span className="t-card text-heading">HX-BCP</span>
+						<span className="t-card text-foreground">HX-BCP</span>
 						<span className="t-aux text-muted-foreground">调试链路控制台</span>
 					</span>
 				)}
@@ -44,26 +44,34 @@ export function Sidebar(props: {
 						{g.items.map((item) => {
 							const on = item.id === props.active.id;
 							return (
-								<SidebarNavItemButton
+								<Button
 									key={item.id}
-									item={{ id: item.id, label: collapsed ? undefined : item.label, title: item.label + "  " + item.keys.toUpperCase(), icon: item.icon, active: on, badge: collapsed ? undefined : badgeOf(item, props.stats) }}
-									className={"nav-item h-8 " + (collapsed ? "justify-center px-0" : "")}
+									variant="ghost"
+									size="sm"
+									className={"nav-item h-8 w-full " + (collapsed ? "justify-center px-0" : "justify-start")}
 									data-active={String(on)}
+									data-testid={"nav-" + item.id}
 									aria-current={on ? "page" : undefined}
+									aria-label={item.label}
+									title={item.label + "  " + item.keys.toUpperCase()}
 									onClick={() => props.onOpen(item)}
-								/>
+								>
+									<item.icon className="size-4 shrink-0" />
+									{collapsed ? null : <span className="truncate">{item.label}</span>}
+									{!collapsed && countOf(item, props.stats) ? <Badge variant="secondary" className="ml-auto px-1.5 tabular-nums">{countOf(item, props.stats)}</Badge> : null}
+								</Button>
 							);
 						})}
 					</div>
 				))}
 			</nav>
-			<div className={"flex items-center gap-2 border-t border-border-muted pt-3 " + (collapsed ? "flex-col" : "px-1")}>
+			<div className={"flex items-center gap-2 border-t border-border pt-3 " + (collapsed ? "flex-col" : "px-1")}>
 				<span className="flex min-w-0 flex-1 items-center gap-2 t-aux text-muted-foreground" title="本页走人类通道, API 组只读">
 					<ShieldCheck className="size-4 shrink-0 text-success" />
 					{collapsed ? null : <span className="truncate">人类通道</span>}
 				</span>
 				{props.onToggle ? (
-					<Button size="icon-sm" variant="ghost" onClick={props.onToggle} aria-label={collapsed ? "展开侧栏" : "收起侧栏"} title={(collapsed ? "展开侧栏" : "收起侧栏") + "  [ "}>
+					<Button data-testid="sidebar-toggle" size="icon-sm" variant="ghost" onClick={props.onToggle} aria-label={collapsed ? "展开侧栏" : "收起侧栏"} title={(collapsed ? "展开侧栏" : "收起侧栏") + "  [ "}>
 						{collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
 					</Button>
 				) : null}

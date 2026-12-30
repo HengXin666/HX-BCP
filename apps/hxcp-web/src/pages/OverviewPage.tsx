@@ -1,6 +1,6 @@
 /** 总览: 本轮与累计的省流效果, 最省流量的站点, 判定分布, 接入的客户端. */
 import type { JSX } from "react";
-import { Badge, Card, CardContent, CardHeader, CardTitle, DataTable, EmptyState, HxBarChart, HxPieChart, PageHeader, StatCard, StatGrid, StateDot } from "@hx/ui";
+import { Badge, Card, CardContent, CardHeader, CardTitle, DataTable, EmptyState, BarCompare, Donut, PageTitle, StatCard, StatGrid, StateDot } from "../ui";
 import { api, type Client, type Stats } from "../lib/api";
 import { ago, bytes, pct } from "../lib/format";
 import { usePoll } from "../lib/hooks";
@@ -19,11 +19,11 @@ export function OverviewPage(props: { stats: Stats | null; go: (page: string, q?
 	const reasons = Object.entries(e.reasons ?? {})
 		.sort((a, b) => b[1] - a[1])
 		.slice(0, 6)
-		.map(([name, value]) => ({ name, value }));
+		.map(([name, value]) => ({ key: name, label: name, value }));
 
 	return (
 		<div className="flex min-w-0 flex-col gap-6">
-			<PageHeader title="总览" desc="所有入口 (代理档与 CDP 档) 写同一个缓存库, 这里是正在运行的实例的合计." />
+			<PageTitle title="总览" desc="所有入口 (代理档与 CDP 档) 写同一个缓存库, 这里是正在运行的实例的合计." />
 			<StatGrid columns={4}>
 				<StatCard label="本轮已省流量" value={bytes(e.bytes_served)} hint={"命中本地应答, 出网 " + bytes(e.bytes_network)} tone="good" />
 				<StatCard label="字节节省率" value={pct(e.saved_ratio)} hint="已省 / (已省 + 出网)" tone="accent" />
@@ -41,7 +41,7 @@ export function OverviewPage(props: { stats: Stats | null; go: (page: string, q?
 					</CardHeader>
 					<CardContent>
 						{top.length ? (
-							<HxBarChart data={top} xKey="host" series={[{ dataKey: "saved", name: "已省 KB" }]} height={220} />
+							<BarCompare data={top} x="host" series={[{ key: "saved", label: "已省 KB" }]} height={220} />
 						) : (
 							<EmptyState compact text="还没有命中" hint="同一资源第二次被任何浏览器访问时开始省流量" />
 						)}
@@ -52,12 +52,12 @@ export function OverviewPage(props: { stats: Stats | null; go: (page: string, q?
 						<CardTitle>判定分布</CardTitle>
 					</CardHeader>
 					<CardContent>
-						{reasons.length ? <HxPieChart data={reasons} height={220} innerRadius={56} /> : <EmptyState compact text="引擎未运行或还没有请求" />}
+						{reasons.length ? <Donut data={reasons} centerLabel="请求" size={200} /> : <EmptyState compact text="引擎未运行或还没有请求" />}
 					</CardContent>
 				</Card>
 			</div>
 			<Block title="接入的客户端" desc="每个入口端口或 CDP 挂载算一个客户端, 点一行看它的抓包">
-				<DataTable<Client>
+				<DataTable<Client> data-testid="overview-clients"
 					rows={clients.data?.clients ?? []}
 					rowKey={(c) => c.client}
 					loading={clients.loading}

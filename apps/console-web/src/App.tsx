@@ -1,5 +1,5 @@
 import { useState, type JSX } from "react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@hx/ui";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "./ui";
 import { useHotkeys } from "./lib/hotkeys";
 import { DENSITY_KEY, usePref, type Density } from "./lib/prefs";
 import { useRoute } from "./lib/router";
@@ -55,7 +55,7 @@ export function App(): JSX.Element {
 
 	return (
 		<div className="app-shell flex min-h-dvh w-full" data-collapsed={String(collapsed)} data-density={density}>
-			<aside className="app-sidebar sticky top-0 hidden h-dvh shrink-0 border-r border-border-muted md:block" style={{ width: collapsed ? "3.5rem" : "15rem" }}>
+			<aside className="app-sidebar sticky top-0 hidden h-dvh shrink-0 border-r border-border md:block" style={{ width: collapsed ? "3.5rem" : "15rem" }}>
 				<Sidebar active={active} stats={stats} collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} onOpen={open} />
 			</aside>
 			<div className="flex min-w-0 flex-1 flex-col">

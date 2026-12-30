@@ -71,7 +71,7 @@ export type Env = {
 	tags?: string[];
 	created_at?: number;
 	pending_restart?: boolean;
-	prefs?: { isolation?: string; webrtc?: string } | null;
+	prefs?: { isolation?: string; webrtc?: string; window_system?: string; sandbox_x11?: string } | null;
 	leak_ack?: string[];
 	leak?: LeakStatus;
 };

@@ -4,7 +4,7 @@ import { checkExit, type ExitCheck } from "./api-write";
 import { onInvalidate, onPatch, peek, type KeyedLoader } from "./cache";
 
 /**
- * 拉一次数据并按 intervalMs 轮询, 返回最近一次成功结果, 是否首屏加载, 最近一次轮询错误, 以及写操作后立即重拉的 reload.
+ * 拉一次数据并按 intervalMs 轮询 (标签页隐藏时暂停, 回到前台立刻补拉), 返回最近一次成功结果, 是否首屏加载, 最近一次轮询错误, 以及写操作后立即重拉的 reload.
  * load 带 cacheKey (见 cache.keyed) 时: 挂载先用会话缓存出数, 缓存比一个轮询周期新就不立刻发请求;
  * 该键被写操作失效时立即重拉; 被乐观更新就地改写 (cache.patch) 时直接换成缓存里的新数据, 不发请求. 卸载时取消在飞请求.
  */
@@ -32,7 +32,12 @@ export function usePoll<T>(load: (signal: AbortSignal) => Promise<Result<T>>, in
 		let timer: ReturnType<typeof setTimeout> | null = null;
 		let alive = true;
 
+		// 标签页不可见时不拉, 回到前台立刻补一次: 后台挂着的控制台不再每 5 秒拉整表
 		const pull = (): void => {
+			if (document.hidden) {
+				timer = null;
+				return;
+			}
 			load(ctl.signal)
 				.then((result) => {
 					// 轮询失败时保留上一份成功数据, 只记下错误, 表格不闪成空白; 主动取消不算错误
@@ -48,10 +53,15 @@ export function usePoll<T>(load: (signal: AbortSignal) => Promise<Result<T>>, in
 		const hit = key && tick === 0 ? peek<T>(key) : null;
 		if (hit && hit.age < intervalMs) timer = setTimeout(pull, intervalMs - hit.age);
 		else pull();
+		const onVisible = (): void => {
+			if (!document.hidden && timer === null && alive) pull();
+		};
+		document.addEventListener("visibilitychange", onVisible);
 		return () => {
 			alive = false;
 			ctl.abort();
 			if (timer) clearTimeout(timer);
+			document.removeEventListener("visibilitychange", onVisible);
 		};
 	}, [load, key, intervalMs, tick]);
 

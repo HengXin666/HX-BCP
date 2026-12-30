@@ -15,7 +15,7 @@ import {
 	CommandSeparator,
 	CommandShortcut,
 	StateDot,
-} from "@hx/ui";
+} from "../ui";
 import { listEnvs } from "../lib/api";
 import { emit, type Command } from "../lib/bus";
 import { invalidate } from "../lib/cache";

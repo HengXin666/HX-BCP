@@ -1,7 +1,7 @@
 /** 资源页: 三个子页 (代理, 扩展, 模板) 用 NavTabs 切换, 子页名在 hash 路由第二段, 如 #/resources/proxies. */
 import type { JSX } from "react";
 import { LayoutTemplate, Network, Puzzle } from "lucide-react";
-import { NavTabs } from "@hx/ui";
+import { NavTabs } from "../../ui";
 import { PageTitle } from "../PageTitle";
 import { ExtensionsPage } from "./ExtensionsPage";
 import { ProxiesPage } from "./ProxiesPage";

@@ -3,7 +3,7 @@
  * 列表与写操作都走 opsApi (trash 读, restore / purge 写), 写后由 api-ops 失效缓存, 这里 reload.
  */
 import { useState, type JSX } from "react";
-import { Button, Checkbox, DataTable, EmptyState, confirmDialog, toast, type DataTableColumn } from "@hx/ui";
+import { Button, Checkbox, DataTable, EmptyState, confirmDialog, toast, type DataTableColumn } from "../../ui";
 import type { Env, Result } from "../../lib/api";
 import { opsApi, ago } from "../../lib/api-ops";
 import { runBatch } from "../../lib/api-write";
@@ -68,10 +68,10 @@ export function TrashPage(): JSX.Element {
 			header: "",
 			render: (r) => (
 				<div className="flex justify-end gap-1">
-					<Button size="sm" variant="ghost" disabled={busy} onClick={() => void exec("恢复", [r.id], opsApi.restore)}>
+					<Button data-testid={"trash-restore-" + r.id} size="sm" variant="ghost" disabled={busy} onClick={() => void exec("恢复", [r.id], opsApi.restore)}>
 						恢复
 					</Button>
-					<Button size="sm" variant="ghost" disabled={busy} onClick={() => void purge([r.id])}>
+					<Button data-testid={"trash-purge-" + r.id} size="sm" variant="ghost" disabled={busy} onClick={() => void purge([r.id])}>
 						永久删除
 					</Button>
 				</div>
@@ -89,13 +89,13 @@ export function TrashPage(): JSX.Element {
 				desc={rows.length + " 个浏览器, 恢复后回到原文件夹"}
 				right={
 					<div className="flex gap-2">
-						<Button size="sm" variant="outline" disabled={busy || !ids.length} onClick={() => void exec("恢复", ids, opsApi.restore)}>
+						<Button data-testid="trash-restore-picked" size="sm" variant="outline" disabled={busy || !ids.length} onClick={() => void exec("恢复", ids, opsApi.restore)}>
 							恢复选中{ids.length ? " " + ids.length : ""}
 						</Button>
-						<Button size="sm" variant="outline" disabled={busy || !ids.length} onClick={() => void purge(ids)}>
+						<Button data-testid="trash-purge-picked" size="sm" variant="outline" disabled={busy || !ids.length} onClick={() => void purge(ids)}>
 							永久删除选中
 						</Button>
-						<Button size="sm" variant="destructive" disabled={busy || !rows.length} onClick={() => void purge(rows.map((r) => r.id))}>
+						<Button data-testid="trash-empty" size="sm" variant="destructive" disabled={busy || !rows.length} onClick={() => void purge(rows.map((r) => r.id))}>
 							清空
 						</Button>
 					</div>

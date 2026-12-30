@@ -4,7 +4,7 @@
  */
 import { useMemo, useState, type JSX } from "react";
 import { LoaderCircle, Pencil, Plus, Radar, Trash2 } from "lucide-react";
-import { Badge, Button, Checkbox, DataTable, EmptyState, type DataTableColumn } from "@hx/ui";
+import { Badge, Button, Checkbox, DataTable, EmptyState, type DataTableColumn } from "../../ui";
 import { proxyApi, type ProxyBody, type ProxyItem } from "../../lib/api-res";
 import { checkExit, runBatch, type ExitCheck } from "../../lib/api-write";
 import { KEYS } from "../../lib/cache";
@@ -108,8 +108,8 @@ export function ProxiesPage(): JSX.Element {
 			width: "5.5rem",
 			render: (p) => (
 				<div className="flex justify-end gap-1">
-					<IconBtn label="编辑" onClick={() => setTarget({ mode: "edit", item: p })}><Pencil className="size-4" /></IconBtn>
-					<IconBtn label="删除" onClick={() => void remove(p)}><Trash2 className="size-4" /></IconBtn>
+					<IconBtn testId={"proxies-edit-" + p.id} label="编辑" onClick={() => setTarget({ mode: "edit", item: p })}><Pencil className="size-4" /></IconBtn>
+					<IconBtn testId={"proxies-delete-" + p.id} label="删除" onClick={() => void remove(p)}><Trash2 className="size-4" /></IconBtn>
 				</div>
 			),
 		},
@@ -119,11 +119,11 @@ export function ProxiesPage(): JSX.Element {
 	return (
 		<div className="flex min-w-0 flex-col gap-3" data-res-page="proxies">
 			<ResToolbar query={q} onQuery={setQ} placeholder="搜索名称, 主机, 端口, 国家" count={rows.length}>
-				<Button size="sm" variant="outline" disabled={picked.size === 0 || pending.size > 0} onClick={() => void checkPicked()}>
+				<Button data-testid="proxy-check-picked" size="sm" variant="outline" disabled={picked.size === 0 || pending.size > 0} onClick={() => void checkPicked()}>
 					{pending.size ? <LoaderCircle className="size-4 animate-spin" /> : <Radar className="size-4" />}
 					{"检测选中" + (picked.size ? " (" + picked.size + ")" : "")}
 				</Button>
-				<Button size="sm" onClick={() => setTarget({ mode: "create" })}><Plus className="size-4" />新建代理</Button>
+				<Button data-testid="proxy-create" size="sm" onClick={() => setTarget({ mode: "create" })}><Plus className="size-4" />新建代理</Button>
 			</ResToolbar>
 			<DataTable columns={cols} rows={rows} rowKey={(p) => p.id} loading={res.loading && !res.result} empty={<ResEmpty kind="代理" query={q} onClear={() => setQ("")} hint="新建一条代理, 再挂到环境上" onCreate={() => setTarget({ mode: "create" })} />} bare />
 			<ProxyDialog target={target} busy={busy} onClose={() => setTarget(null)} onSubmit={(b) => void save(b)} />

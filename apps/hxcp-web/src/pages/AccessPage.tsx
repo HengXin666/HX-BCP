@@ -14,12 +14,12 @@ import {
 	CardTitle,
 	DataTable,
 	EmptyState,
-	PageHeader,
+	PageTitle,
 	StatCard,
 	StatGrid,
-	Stepper,
+	Steps,
 	toast,
-} from "@hx/ui";
+} from "../ui";
 import { api, type Listener } from "../lib/api";
 import { copyText } from "../lib/format";
 import { usePoll } from "../lib/hooks";
@@ -58,14 +58,14 @@ export function AccessPage(): JSX.Element {
 
 	return (
 		<div className="flex min-w-0 flex-col gap-6">
-			<PageHeader title="接入" desc="任何能配代理的浏览器, 程序, Agent 指向下面的入口即可, 所有入口共用一份缓存." />
+			<PageTitle title="接入" desc="任何能配代理的浏览器, 程序, Agent 指向下面的入口即可, 所有入口共用一份缓存." />
 			<StatGrid columns={3}>
 				<StatCard
 					label="代理入口"
 					value={<span className="font-mono">{a.running ? a.proxy_url : "未启动"}</span>}
 					hint={a.running ? "HTTP 代理, 任意浏览器与程序可用" : "先在宿主上启动 hxcp proxy"}
 					tone={a.running ? "good" : "bad"}
-					extra={a.running ? <Button size="xs" variant="ghost" onClick={() => copy(a.proxy_url)}><Copy className="size-3.5" /></Button> : undefined}
+					extra={a.running ? <Button data-testid="access-copy-proxy" size="xs" variant="ghost" onClick={() => copy(a.proxy_url)}><Copy className="size-3.5" /></Button> : undefined}
 				/>
 				<StatCard label="HTTPS 解密" value={a.decrypting ? nDec : "无"} hint={a.decrypting ? "这些 host 的上游握手会变" : "全部隧道, TLS 指纹与直连相同"} tone={a.decrypting ? "accent" : "good"} />
 				<StatCard label="本地 CA" value={a.ca.exists ? "已生成" : "未生成"} hint={a.ca.path} tone={a.ca.exists ? "default" : "muted"} />
@@ -78,7 +78,7 @@ export function AccessPage(): JSX.Element {
 			) : null}
 
 			<Block title="入口列表" desc="SOCKS5 入口不能叠上游出口, 需要上游时用 HTTP 入口">
-				<DataTable<Listener>
+				<DataTable<Listener> data-testid="access-listeners"
 					rows={a.listeners}
 					rowKey={(l) => l.name + ":" + l.port}
 					empty={<EmptyState compact text="没有运行中的入口" />}
@@ -92,7 +92,7 @@ export function AccessPage(): JSX.Element {
 							header: "",
 							width: "56px",
 							render: (l) => (
-								<Button size="icon-xs" variant="ghost" onClick={() => copy(urlOf(l))} aria-label="复制地址">
+								<Button data-testid="access-copy-listener" size="icon-xs" variant="ghost" onClick={() => copy(urlOf(l))} aria-label="复制地址">
 									<Copy className="size-3.5" />
 								</Button>
 							),
@@ -116,7 +116,7 @@ export function AccessPage(): JSX.Element {
 						<CardTitle>证书 (只在解密时需要)</CardTitle>
 						<CardDescription>
 							{a.ca.exists ? (
-								<a className="text-link underline-offset-4 hover:underline" href="ca.crt" download="hxcp-ca.pem">
+								<a className="text-primary underline-offset-4 hover:underline" href="ca.crt" download="hxcp-ca.pem">
 									下载 hxcp-ca.pem
 								</a>
 							) : (
@@ -125,7 +125,7 @@ export function AccessPage(): JSX.Element {
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
-						<Stepper orientation="vertical" current={-1} steps={CA_STEPS.map((s, i) => ({ id: String(i), title: s.title, description: s.description, status: "pending" as const }))} />
+						<Steps orientation="vertical" items={CA_STEPS.map((s, i) => ({ value: String(i), title: s.title, description: s.description, status: "todo" as const }))} />
 					</CardContent>
 				</Card>
 				<Card>

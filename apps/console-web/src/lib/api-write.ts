@@ -30,7 +30,21 @@ export const envApi = {
 	start: (id: string) => write(send("POST", "/environments/" + enc(id) + "/start"), KEYS.envs, KEYS.env(id), KEYS.login),
 	stop: (id: string) => write(send("POST", "/environments/" + enc(id) + "/stop"), KEYS.envs, KEYS.env(id), KEYS.login),
 	setTags: (id: string, tags: string[]) => write(send("PUT", "/environments/" + enc(id), { tags }), KEYS.envs, KEYS.env(id)),
+	/** 按该环境自己的出口把时区与语言等对齐并写回 (自洽引擎 fix apply=true). */
+	align: (id: string) => write(send("POST", "/environments/" + enc(id) + "/consistency/fix", { probe_egress: true, apply: true }), KEYS.envs, KEYS.env(id)),
+	/** 确认地区不符也要启动: 把 region_mismatch 加进 leak_ack. */
+	ackRegion: (id: string, acked: string[]) => write(send("PUT", "/environments/" + enc(id), { leak_ack: [...new Set([...acked, REGION_MISMATCH])] }), KEYS.envs, KEYS.env(id)),
 };
+
+/** 启动闸门的确认项名, 与后端 leakproof.REGION_MISMATCH 一致. */
+export const REGION_MISMATCH = "region_mismatch";
+
+/** 启动被出口地区闸门拒绝: 后端 msg 里带 region_mismatch. 返回给人看的那半句 (去掉接口说明), 不是这种拒绝返回 null. */
+export function regionRefusal(error: string): string | null {
+	if (!error.includes(REGION_MISMATCH)) return null;
+	const head = error.split("一键对齐")[0].replace(/[.\s]+$/, "");
+	return head.replace(/^.*?已拒绝启动:\s*/, "") || head;
+}
 
 export type BatchOutcome = { done: number; failed: { id: string; error: string }[] };
 export type BatchOp = "start" | "stop" | "move" | "tags" | "delete";

@@ -1,10 +1,10 @@
 import { useMemo, useState, type JSX } from "react";
-import { Layers, Search } from "lucide-react";
-import { InputGroup, InputGroupAddon, InputGroupInput, StateDot, TreeNav, type TreeNode, EmptyState } from "@hx/ui";
+import { Layers } from "lucide-react";
+import { Badge, EmptyState, SearchInput, StateDot, Tree } from "../../ui";
 import type { Env } from "../../lib/api";
 import { isRunning, type EnvQuery } from "../../lib/env-query";
 import type { Kernel, KernelView } from "../../lib/kernels";
-import { branchIds, filterTree } from "../../lib/tree";
+import { branchIds, filterTree, type TreeNode } from "../../lib/tree";
 import { FacetItem, FacetSection, KernelFacet, LaneFacet, StatusFacet, TagFacet } from "./RailFacets";
 
 /** 分组栏底部的四色图例: 运行中, API 占用, 待重启, 已停止 (含未启动), 计数是全部浏览器. */
@@ -25,6 +25,22 @@ function Overview({ envs }: { envs: Env[] }): JSX.Element {
 			))}
 		</div>
 	);
+}
+
+/** 本地树节点转 @hx/ui Tree 节点: 图标, 右侧计数, 被占用时加 "占用 N". */
+function toHx(nodes: TreeNode[]): { id: string; label: string; icon: JSX.Element; trailing: JSX.Element; children?: ReturnType<typeof toHx> }[] {
+	return nodes.map((n) => ({
+		id: n.id,
+		label: n.label,
+		icon: <n.icon className="size-4" />,
+		trailing: (
+			<span className="flex items-center gap-1 t-aux tabular-nums text-muted-foreground">
+				{n.busy ? <Badge variant="warning" className="px-1">{"占用 " + n.busy}</Badge> : null}
+				{n.meta}
+			</span>
+		),
+		children: n.children ? toHx(n.children) : undefined,
+	}));
 }
 
 /**
@@ -57,10 +73,7 @@ export function FolderRail(props: {
 
 	return (
 		<div className="flex h-full min-w-0 flex-col gap-2" data-rail="">
-			<InputGroup>
-				<InputGroupAddon><Search className="size-4" /></InputGroupAddon>
-				<InputGroupInput value={text} onChange={(e) => setText(e.target.value)} placeholder="搜索文件夹, 内核, 标签" aria-label="搜索分组" />
-			</InputGroup>
+			<SearchInput value={text} onChange={setText} placeholder="搜索文件夹, 内核, 标签" label="搜索分组" testId="rail-search" />
 			<div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain pr-1">
 				<FacetItem
 					label="全部浏览器"
@@ -71,7 +84,17 @@ export function FolderRail(props: {
 				/>
 				<FacetSection title="按文件夹" summary={props.nodes.reduce((n, x) => n + (x.children?.length ?? 0), 0) + " 个"} defaultOpen>
 					{shown.length ? (
-						<TreeNav nodes={shown} expandedIds={open} onToggle={toggle} selectedId={props.selectedId} onSelect={(n) => props.onSelect(n.id)} ariaLabel="浏览器分组" />
+						<Tree
+							nodes={toHx(shown)}
+							expanded={open}
+							onExpandedChange={(_, c) => toggle(c.id, c.expanded)}
+							selected={[props.selectedId]}
+							onSelectedChange={(ids) => ids[0] && props.onSelect(ids[0])}
+							expandOnClick={false}
+							size="sm"
+							aria-label="浏览器分组"
+							rowProps={(n) => ({ "data-testid": "rail-node-" + n.id } as Record<string, string>)}
+						/>
 					) : (
 						<EmptyState compact text="没有匹配的文件夹" hint="换个关键字, 或清空搜索" />
 					)}

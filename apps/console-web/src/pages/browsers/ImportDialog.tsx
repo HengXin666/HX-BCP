@@ -5,7 +5,7 @@
  * 两者都新建一个人类组环境. 失败在对话框里写后端原文, 并弹错误提示.
  */
 import { useEffect, useState, type JSX } from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, SelectField, toast } from "@hx/ui";
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, SelectField, toast } from "../../ui";
 import { importApi } from "../../lib/api-res";
 import { Row } from "../resources/ResParts";
 
@@ -84,8 +84,8 @@ export function ImportDialog(props: { kind: ImportKind | null; onClose: () => vo
 					{err ? <p className="t-aux text-destructive" role="alert">{err}</p> : null}
 				</div>
 				<DialogFooter>
-					<Button variant="outline" onClick={props.onClose}>取消</Button>
-					<Button disabled={!ready || busy} onClick={() => void submit()}>{busy ? "导入中" : "导入"}</Button>
+					<Button data-testid="import-cancel" variant="outline" onClick={props.onClose}>取消</Button>
+					<Button data-testid="import-submit" disabled={!ready || busy} onClick={() => void submit()}>{busy ? "导入中" : "导入"}</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>

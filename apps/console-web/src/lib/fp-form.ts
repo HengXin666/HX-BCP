@@ -4,6 +4,14 @@
  */
 import type { Env } from "./api";
 import { kernelPatch, type Kernel } from "./kernels";
+import { parseProxyLine } from "./proxy-parse";
+
+/** 代理链接能否认出: 直连, 系统代理, hx-pxy 简写交给后端, 其余按 proxy-parse 的四种写法. */
+export function proxyLinkOk(link: string): boolean {
+	const s = link.trim();
+	if (!s || /^(direct|system|no_proxy)$/i.test(s) || /^hxpxy:\/\//i.test(s)) return true;
+	return parseProxyLine(s) !== null;
+}
 
 export type FpForm = {
 	name: string;
@@ -34,6 +42,8 @@ export type FpForm = {
 	tls_mode: string;
 	dark_mode: string; // "" 跟随全局, on, off
 	isolation: string; // "" = 后端默认 (有 bwrap 且能显示时沙箱), sandbox, process
+	window_system: string; // "" = auto, x11, wayland
+	sandbox_x11: string; // "" = nested, shared
 	leak_ok: boolean; // 用户勾了 我确认放开, 只在 dangers 非空时有意义
 };
 
@@ -66,7 +76,7 @@ export const BLANK_FORM: FpForm = {
 	device_type: "", resolution: "", color_depth: "", hardware_concurrency: "", device_memory: "",
 	user_agent: "", language: "", timezone: "", webgl_vendor: "", webgl_renderer: "",
 	canvas_noise: false, audio_noise: false, webgl_noise: false, webrtc_mode: "", webrtc_public_ip: "",
-	urls: "", extra_args: "", headless: false, tls_mode: "", dark_mode: "", isolation: "", leak_ok: false,
+	urls: "", extra_args: "", headless: false, tls_mode: "", dark_mode: "", isolation: "", window_system: "", sandbox_x11: "", leak_ok: false,
 };
 
 const FP_TEXT = ["os", "device_type", "resolution", "user_agent", "language", "timezone", "webgl_vendor", "webgl_renderer", "webrtc_mode", "webrtc_public_ip", "tls_mode"] as const;
@@ -86,6 +96,8 @@ export function formOf(env: Env): FpForm {
 	for (const k of FP_BOOL) f[k] = Boolean(fp[k]);
 	f.dark_mode = fp.dark_mode === true ? "on" : fp.dark_mode === false ? "off" : "";
 	f.isolation = env.prefs?.isolation ?? "";
+	f.window_system = env.prefs?.window_system && env.prefs.window_system !== "auto" ? env.prefs.window_system : "";
+	f.sandbox_x11 = env.prefs?.sandbox_x11 && env.prefs.sandbox_x11 !== "nested" ? env.prefs.sandbox_x11 : "";
 	f.urls = (env.launch?.urls ?? []).join("\n");
 	f.extra_args = (env.launch?.extra_args ?? []).join("\n");
 	return f;
@@ -103,6 +115,7 @@ export function dangers(f: FpForm, before: FpForm | null): string[] {
 export function problems(f: FpForm, before: FpForm | null = null): string[] {
 	const out: string[] = [];
 	if (dangers(f, before).length && !f.leak_ok) out.push("放开防泄漏需要先勾选 我确认放开");
+	if (f.proxyLink.trim() && !proxyLinkOk(f.proxyLink)) out.push("代理链接认不出, 写成 socks5://user:pass@host:port");
 	if (f.resolution && !/^\d{3,5}x\d{3,5}$/.test(f.resolution)) out.push("分辨率写成 1920x1080");
 	for (const k of FP_NUM) if (f[k] && !(Number(f[k]) > 0)) out.push(k + " 需为正数");
 	if (f.webrtc_public_ip && !/^[\d.:a-fA-F]+$/.test(f.webrtc_public_ip)) out.push("WebRTC 公网 IP 格式不对");
@@ -136,7 +149,11 @@ export function bodyOf(f: FpForm, before: FpForm | null, kernels: Kernel[]): Bod
 	const fp = fpBody(f, before, kernels);
 	if (Object.keys(fp).length) body.fingerprint = fp;
 	if (changed("urls") || changed("extra_args")) body.launch = { urls: lines(f.urls), extra_args: lines(f.extra_args) };
-	if (changed("isolation")) body.prefs = { isolation: f.isolation || "sandbox" };
+	const prefs: Body = {};
+	if (changed("isolation")) prefs.isolation = f.isolation || "sandbox";
+	if (changed("window_system")) prefs.window_system = f.window_system || "auto";
+	if (changed("sandbox_x11")) prefs.sandbox_x11 = f.sandbox_x11 || "nested";
+	if (Object.keys(prefs).length) body.prefs = prefs;
 	const risky = dangers(f, before);
 	if (risky.length && f.leak_ok) body.leak_ack = risky;
 	return body;

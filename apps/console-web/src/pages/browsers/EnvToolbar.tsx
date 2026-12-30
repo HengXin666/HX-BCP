@@ -1,6 +1,5 @@
 import type { JSX } from "react";
-import { Search } from "lucide-react";
-import { InputGroup, InputGroupAddon, InputGroupInput, SelectField } from "@hx/ui";
+import { SearchInput, SelectField } from "../../ui";
 import { PAGE_SIZES, type EnvQuery, type ExitFilter, type SortKey, type StatusFilter } from "../../lib/env-query";
 
 const ALL_TAGS = "__all__";
@@ -45,10 +44,7 @@ export function EnvToolbar(props: {
 	return (
 		<div className="flex flex-wrap items-center gap-2">
 			<Slot wide>
-				<InputGroup>
-					<InputGroupAddon><Search className="size-4" /></InputGroupAddon>
-					<InputGroupInput value={q.q} onChange={(e) => set({ q: e.target.value })} placeholder="搜索名称, id, 代理, 标签" aria-label="搜索浏览器" />
-				</InputGroup>
+				<SearchInput value={q.q} onChange={(v) => set({ q: v })} placeholder="搜索名称, id, 代理, 标签" label="搜索浏览器" testId="env-search" />
 			</Slot>
 			<Slot>
 				<SelectField value={q.status} onChange={(v) => set({ status: v as StatusFilter })} options={STATUS_OPTIONS} />

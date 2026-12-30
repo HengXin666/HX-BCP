@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { ChevronDown, FileArchive, Folder, FolderOpen, FolderPen, FolderPlus, FolderX, Import, Plus } from "lucide-react";
 import type { ImportKind } from "./ImportDialog";
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@hx/ui";
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../ui";
 
 /**
  * 浏览器页页头的主操作, 只在人类组出现: 主按钮新建浏览器; 导入 (现有 Firefox profile 目录, 账号包 JSON)
@@ -18,13 +18,13 @@ export function PageActions(props: {
 	const { folder } = props;
 	return (
 		<span className="flex items-center gap-2">
-			<Button size="sm" variant="primary" onClick={props.onCreate} aria-label="新建浏览器" title="新建浏览器">
+			<Button size="sm" variant="primary" onClick={props.onCreate} aria-label="新建浏览器" title="新建浏览器  N" data-testid="env-create">
 				<Plus className="size-4" />
 				<span className="hidden sm:inline">新建浏览器</span>
 			</Button>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<Button size="sm" variant="outline" aria-label="导入" data-import-menu="">
+					<Button data-testid="import-menu" size="sm" variant="outline" aria-label="导入" data-import-menu="">
 						<Import className="size-4 sm:hidden" />
 						<span className="hidden sm:inline">导入</span>
 						<ChevronDown className="size-4" />
@@ -37,7 +37,7 @@ export function PageActions(props: {
 			</DropdownMenu>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<Button size="sm" variant="outline" aria-label="文件夹操作">
+					<Button data-testid="folder-menu" size="sm" variant="outline" aria-label="文件夹操作">
 						<Folder className="size-4 sm:hidden" />
 						<span className="hidden sm:inline">文件夹</span>
 						<ChevronDown className="size-4" />

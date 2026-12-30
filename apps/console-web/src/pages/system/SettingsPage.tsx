@@ -5,7 +5,7 @@
  */
 import { useEffect, useState, type JSX, type ReactNode } from "react";
 import { Save } from "lucide-react";
-import { Button, EmptyState, InputField, SettingSection, Switch, toast } from "@hx/ui";
+import { Button, EmptyState, Card, CardContent, CardHeader, CardTitle, InputField, Switch, toast } from "../../ui";
 import { PageLoading } from "../PageLoading";
 import { systemApi, type Settings } from "../../lib/api-res";
 import { usePoll } from "../../lib/hooks";
@@ -64,7 +64,9 @@ export function SettingsPage(): JSX.Element {
 
 	return (
 		<div className="flex min-w-0 flex-col gap-4" data-sys-page="settings">
-			<SettingSection section={{ id: "paths", title: "路径与端口" }}>
+			<Card data-testid="settings-paths">
+				<CardHeader><CardTitle>路径与端口</CardTitle></CardHeader>
+				<CardContent>
 				<div className="flex flex-col gap-3">
 					{TEXT.map((f) => (
 						<Field key={f.key} label={f.label} hint={f.hint}>
@@ -84,8 +86,11 @@ export function SettingsPage(): JSX.Element {
 						<InputField type="password" value={d.api_key} onChange={(v) => set("api_key", v)} placeholder={base.api_key ? "留空不改" : "输入新密钥"} aria-label="API 密钥" />
 					</Field>
 				</div>
-			</SettingSection>
-			<SettingSection section={{ id: "defaults", title: "默认行为" }}>
+			</CardContent>
+			</Card>
+			<Card data-testid="settings-defaults">
+				<CardHeader><CardTitle>默认行为</CardTitle></CardHeader>
+				<CardContent>
 				<div className="flex flex-col gap-2">
 					{FLAGS.map((f) => (
 						<label key={f.key} className="flex items-center gap-2 t-body">
@@ -94,10 +99,11 @@ export function SettingsPage(): JSX.Element {
 						</label>
 					))}
 				</div>
-			</SettingSection>
+			</CardContent>
+			</Card>
 			<div className="flex items-center gap-2">
-				<Button disabled={!dirty || busy} onClick={() => void save()}><Save className="size-4" />{busy ? "保存中" : dirty ? "保存 " + dirty + " 项" : "没有改动"}</Button>
-				{dirty ? <Button variant="ghost" onClick={() => setD({ ...base, api_key: "" })}>还原</Button> : null}
+				<Button data-testid="settings-save" disabled={!dirty || busy} onClick={() => void save()}><Save className="size-4" />{busy ? "保存中" : dirty ? "保存 " + dirty + " 项" : "没有改动"}</Button>
+				{dirty ? <Button data-testid="settings-revert" variant="ghost" onClick={() => setD({ ...base, api_key: "" })}>还原</Button> : null}
 			</div>
 		</div>
 	);

@@ -8,7 +8,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 	InputField,
-} from "@hx/ui";
+} from "../ui";
 import { parseHash } from "../lib/router";
 import { sessionApi } from "../lib/session";
 
@@ -82,7 +82,7 @@ export function HumanGate({ children }: { children: ReactNode }): JSX.Element {
 				/>
 				{error ? <p className="t-aux text-destructive">{error}</p> : null}
 				<DialogFooter>
-					<Button variant="primary" disabled={busy || token.trim() === ""} onClick={() => void unlock()}>
+					<Button data-testid="gate-unlock" variant="primary" disabled={busy || token.trim() === ""} onClick={() => void unlock()}>
 						解锁
 					</Button>
 				</DialogFooter>

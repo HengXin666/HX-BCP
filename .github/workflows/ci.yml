@@ -88,6 +88,8 @@ jobs:
               run: pnpm install --frozen-lockfile
             - name: typecheck
               run: pnpm typecheck
+            - name: test (vitest)
+              run: pnpm test
             - name: build
               run: pnpm build
 

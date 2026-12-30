@@ -1,7 +1,9 @@
 /** 把浏览器与文件夹组装成左侧树: 人类组 > 文件夹; API 组 > 项目 > 文件夹. 分组键规则引用 packages/lane 的 group_key. */
-import type { TreeNode } from "@hx/ui";
-import { Bot, Folder, FolderOpen, Globe, Users } from "lucide-react";
+import { Bot, Folder, FolderOpen, Globe, Users, type LucideIcon } from "lucide-react";
 import type { Env, FolderMap } from "./api";
+
+/** 分组栏的一个节点: 图标, 计数文字, 被 API 占用的数量, 子节点. 由 FolderRail 转成 @hx/ui Tree 的节点. */
+export type TreeNode = { id: string; label: string; icon: LucideIcon; meta: string; busy?: number; children?: TreeNode[] };
 
 export const HUMAN_KEY = "human";
 export const AGENT_PREFIX = "agent:";
@@ -38,22 +40,16 @@ export function crumbs(scope: Scope): string[] {
 	return ["API 组", ...(scope.project ? [scope.project] : []), ...(scope.folder ? [scope.folder] : [])];
 }
 
-/** 一组浏览器里是否有被 api 或 mcp 占用的, 用作树节点的状态点. 与表格 "API 占用" 同一个琥珀脉冲点 (pending-input). */
-function busy(envs: Env[]): TreeNode["status"] {
-	return envs.some((e) => e.in_use) ? "pending-input" : "idle";
-}
-
-/** 占用数文本角标, 挂在 API 组与项目节点上, 折叠时也能看到; 没有占用返回 undefined. */
-export function busyBadge(envs: Env[]): TreeNode["badge"] {
-	const n = envs.filter((e) => e.in_use).length;
-	return n > 0 ? { text: "占用 " + n, variant: "text" } : undefined;
+/** 一组浏览器里被 api 或 mcp 占用的个数, 树上显示 "占用 N", 折叠时也能看到. */
+function busy(envs: Env[]): number {
+	return envs.filter((e) => e.in_use).length;
 }
 
 /** 一个分组下的文件夹节点. */
 function folderNodes(prefix: string, names: string[], envs: Env[]): TreeNode[] {
 	return names.map((name) => {
 		const inside = envs.filter((e) => e.folder === name);
-		return { id: prefix + "/" + name, label: name, icon: Folder, meta: String(inside.length), status: busy(inside) };
+		return { id: prefix + "/" + name, label: name, icon: Folder, meta: String(inside.length), busy: busy(inside) };
 	});
 }
 
@@ -61,7 +57,7 @@ function folderNodes(prefix: string, names: string[], envs: Env[]): TreeNode[] {
 function rootNode(human: Env[]): TreeNode {
 	const n = human.filter((e) => e.folder === "").length;
 	const pct = human.length ? Math.round((n * 100) / human.length) : 0;
-	return { id: "h/", label: "未分类 (根目录)", icon: FolderOpen, meta: n + " · " + pct + "%", status: busy(human.filter((e) => e.folder === "")) };
+	return { id: "h/", label: "未分类 (根目录)", icon: FolderOpen, meta: n + " · " + pct + "%", busy: busy(human.filter((e) => e.folder === "")) };
 }
 
 /** API 组下全部项目名: 来自文件夹表与浏览器两处, 去重排序. */
@@ -79,7 +75,7 @@ export function filterTree(nodes: readonly TreeNode[], query: string): TreeNode[
 	if (!q) return [...nodes];
 	const out: TreeNode[] = [];
 	for (const n of nodes) {
-		if (String(n.label).toLowerCase().includes(q)) {
+		if (n.label.toLowerCase().includes(q)) {
 			out.push(n);
 			continue;
 		}
@@ -105,8 +101,7 @@ export function buildTree(envs: Env[], folders: FolderMap): TreeNode[] {
 			label: project,
 			icon: Globe,
 			meta: String(mine.length),
-			status: busy(mine),
-			badge: busyBadge(mine),
+			busy: busy(mine),
 			children: folderNodes("a/" + project, folders[AGENT_PREFIX + project] ?? [], mine),
 		};
 	});
@@ -123,8 +118,7 @@ export function buildTree(envs: Env[], folders: FolderMap): TreeNode[] {
 			label: "API 组",
 			icon: Bot,
 			meta: String(agent.length),
-			status: busy(agent),
-			badge: busyBadge(agent),
+			busy: busy(agent),
 			children: projects,
 		},
 	];

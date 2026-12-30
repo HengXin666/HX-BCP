@@ -1,6 +1,6 @@
 /** 行内链路条: 浏览器 - 缓存 - 出口 - 目标 四个节点与三根连线, 一眼看出挂了哪几段, 哪段坏了. 点开看详情. */
 import { Fragment, type JSX } from "react";
-import { TooltipHint } from "@hx/ui";
+import { TooltipHint } from "../../ui";
 import type { Seg } from "../../lib/chain";
 import { STATE_TEXT } from "../../lib/chain";
 import { SegNode, Wire } from "./ChainParts";

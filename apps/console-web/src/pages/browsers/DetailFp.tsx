@@ -1,7 +1,7 @@
 /** 详情抽屉的 指纹 与 Cookies 两页. 两者都要环境在跑 (经 CDP 实测), 不在跑时写后端给的原因与 "未上报". */
 import { useCallback, useMemo, type JSX } from "react";
 import { Download, RotateCw } from "lucide-react";
-import { Badge, Button, DataTable, EmptyState, type DataTableColumn } from "@hx/ui";
+import { Badge, Button, DataTable, EmptyState, type DataTableColumn } from "../../ui";
 import type { Env, EnvFingerprint } from "../../lib/api";
 import { detailApi, downloadJson, type CookieItem, type FpObserved } from "../../lib/api-res";
 import { usePoll } from "../../lib/hooks";
@@ -70,7 +70,7 @@ function LiveFp(props: { env: Env }): JSX.Element {
 	const r = check.result;
 	const items = useMemo(() => (r?.ok ? compareFp(props.env.fingerprint ?? {}, r.data ?? {}) : []), [r, props.env.fingerprint]);
 	const v = r?.ok ? VERDICT[verdictOf(items)] : null;
-	const reload = <Button size="sm" variant="outline" onClick={check.reload}><RotateCw className="size-4" />重新检测</Button>;
+	const reload = <Button data-testid="fp-check-reload" size="sm" variant="outline" onClick={check.reload}><RotateCw className="size-4" />重新检测</Button>;
 	if (!r) return <Section title="指纹实测">{<p className="t-aux text-muted-foreground">检测中</p>}</Section>;
 	if (!r.ok) {
 		return (
@@ -104,7 +104,7 @@ function LiveFp(props: { env: Env }): JSX.Element {
 /** CDP 的 expires 是秒, -1 或 session 为会话 cookie. */
 function expiry(c: CookieItem): string {
 	if (c.session || !c.expires || c.expires < 0) return "会话";
-	return new Date(c.expires * 1000).toLocaleString();
+	return new Date(c.expires * 1000).toLocaleString("zh-CN", { hour12: false });
 }
 
 const COOKIE_COLS: DataTableColumn<CookieItem>[] = [
@@ -121,7 +121,7 @@ export function CookiesTab(props: { env: Env }): JSX.Element {
 	const list = r?.ok ? r.data?.cookies ?? [] : [];
 	const sorted = useMemo(() => [...list].sort((a, b) => a.domain.localeCompare(b.domain) || a.name.localeCompare(b.name)), [list]);
 	const exportBtn = (
-		<Button size="sm" variant="outline" disabled={!r?.ok || list.length === 0} onClick={() => downloadJson(props.env.name + "-cookies.json", list)}>
+		<Button data-testid="cookies-download" size="sm" variant="outline" disabled={!r?.ok || list.length === 0} onClick={() => downloadJson(props.env.name + "-cookies.json", list)}>
 			<Download className="size-4" />导出
 		</Button>
 	);

@@ -19,7 +19,7 @@ import {
 	Kbd,
 	KbdGroup,
 	StateDot,
-} from "@hx/ui";
+} from "../ui";
 import { MOD_LABEL } from "../lib/hotkeys";
 import { THEME_LABEL, useTheme, type ThemeMode } from "../lib/theme";
 import { groupOf, type NavItem } from "./nav";
@@ -44,8 +44,8 @@ export function Topbar(props: { active: NavItem; stats: ShellStats; onMenu: () =
 	const { mode, setMode } = useTheme();
 	const ThemeIcon = THEME_ICON[mode];
 	return (
-		<header className="topbar sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border-muted px-3 md:px-6" data-topbar="">
-			<Button size="icon-sm" variant="ghost" className="md:hidden" onClick={props.onMenu} aria-label="打开导航">
+		<header className="topbar sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border px-3 md:px-6" data-topbar="">
+			<Button data-testid="topbar-menu" size="icon-sm" variant="ghost" className="md:hidden" onClick={props.onMenu} aria-label="打开导航">
 				<Menu className="size-4" />
 			</Button>
 			<Breadcrumb className="min-w-0">
@@ -63,13 +63,13 @@ export function Topbar(props: { active: NavItem; stats: ShellStats; onMenu: () =
 					<span className="flex-1 text-left">搜索环境, 页面, 命令</span>
 					<KbdGroup><Kbd>{MOD_LABEL}</Kbd><Kbd>K</Kbd></KbdGroup>
 				</button>
-				<Button size="icon-sm" variant="ghost" className="sm:hidden" onClick={props.onPalette} aria-label="搜索">
+				<Button data-testid="topbar-search" size="icon-sm" variant="ghost" className="sm:hidden" onClick={props.onPalette} aria-label="搜索">
 					<Search className="size-4" />
 				</Button>
 				<ConnPill stats={props.stats} />
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
-						<Button size="icon-sm" variant="ghost" aria-label={"主题: " + THEME_LABEL[mode]} title={"主题: " + THEME_LABEL[mode]}>
+						<Button data-testid="topbar-theme" size="icon-sm" variant="ghost" aria-label={"主题: " + THEME_LABEL[mode]} title={"主题: " + THEME_LABEL[mode]}>
 							<ThemeIcon className="size-4" />
 						</Button>
 					</DropdownMenuTrigger>
@@ -87,7 +87,7 @@ export function Topbar(props: { active: NavItem; stats: ShellStats; onMenu: () =
 						})}
 					</DropdownMenuContent>
 				</DropdownMenu>
-				<Button size="icon-sm" variant="ghost" onClick={props.onHelp} aria-label="快捷键" title="快捷键  ?">
+				<Button data-testid="topbar-shortcuts" size="icon-sm" variant="ghost" onClick={props.onHelp} aria-label="快捷键" title="快捷键  ?">
 					<CircleHelp className="size-4" />
 				</Button>
 			</div>

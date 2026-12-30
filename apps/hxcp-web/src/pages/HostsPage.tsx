@@ -3,7 +3,7 @@
  * 解密会改变上游看到的握手, 页首写明代价; 全部解密要二次确认.
  */
 import { useMemo, useState, type JSX } from "react";
-import { Alert, AlertDescription, AlertTitle, Badge, Button, ButtonGroup, Card, DataTable, EmptyState, Input, PageHeader, Switch, confirmDialog, toast } from "@hx/ui";
+import { Alert, AlertDescription, AlertTitle, Badge, Button, ButtonGroup, Card, DataTable, EmptyState, Input, PageTitle, Switch, confirmDialog, toast } from "../ui";
 import { api, type HostRow, type TlsMode } from "../lib/api";
 import { bytes } from "../lib/format";
 import { usePoll } from "../lib/hooks";
@@ -61,12 +61,12 @@ export function HostsPage(): JSX.Element {
 
 	return (
 		<div className="flex min-w-0 flex-col gap-4">
-			<PageHeader
+			<PageTitle
 				title="主机与 TLS"
 				desc="按 host 后缀决定 HTTPS 是隧道还是解密. 规则文件热加载, 控制台, CLI, MCP 改的是同一份."
 				right={
 					<label className="inline-flex items-center gap-2 t-aux text-muted-foreground">
-						<Switch size="sm" checked={!!rules.data?.decrypt_all} onCheckedChange={(v) => void decryptAll(v)} aria-label="全部解密" />
+						<Switch data-testid="hosts-decrypt-all" size="sm" checked={!!rules.data?.decrypt_all} onCheckedChange={(v) => void decryptAll(v)} aria-label="全部解密" />
 						全部解密 (仅调试)
 					</label>
 				}
@@ -78,17 +78,17 @@ export function HostsPage(): JSX.Element {
 					浏览器要信任本地 CA (见 接入). 登录, API, 风控相关域名放进永不解密.
 				</AlertDescription>
 			</Alert>
-			<Card className="flex flex-wrap items-center gap-2 p-3">
-				<Input className="h-8 w-56" placeholder="过滤 host" value={q} onChange={(e) => setQ(e.target.value)} />
-				<Input className="h-8 w-56" placeholder="手动添加 host 后缀" value={add} onChange={(e) => setAdd(e.target.value)} />
-				<Button size="sm" variant="outline" onClick={() => void set(add, "decrypt").then(() => setAdd(""))}>
+			<Card className="flex flex-row flex-wrap items-center gap-2 p-3">
+				<Input data-testid="hosts-filter" className="h-8 w-56" placeholder="过滤 host" value={q} onChange={(e) => setQ(e.target.value)} />
+				<Input data-testid="hosts-add-input" className="h-8 w-56" placeholder="手动添加 host 后缀" value={add} onChange={(e) => setAdd(e.target.value)} />
+				<Button data-testid="hosts-add-decrypt" size="sm" variant="outline" onClick={() => void set(add, "decrypt").then(() => setAdd(""))}>
 					加入解密
 				</Button>
-				<Button size="sm" variant="outline" onClick={() => void set(add, "never").then(() => setAdd(""))}>
+				<Button data-testid="hosts-add-never" size="sm" variant="outline" onClick={() => void set(add, "never").then(() => setAdd(""))}>
 					加入永不解密
 				</Button>
 			</Card>
-			<DataTable<HostRow>
+			<DataTable<HostRow> data-testid="hosts-table"
 				rows={rows}
 				rowKey={(h) => h.host}
 				loading={hosts.loading}
@@ -127,7 +127,7 @@ export function HostsPage(): JSX.Element {
 							return (
 								<ButtonGroup>
 									{(["tunnel", "decrypt", "never"] as const).map((k) => (
-										<Button key={k} size="xs" variant={m === k ? "secondary" : "outline"} disabled={m === k} onClick={() => void set(h.host, k)}>
+										<Button key={k} data-testid={"host-mode-" + k} size="xs" variant={m === k ? "secondary" : "outline"} disabled={m === k} onClick={() => void set(h.host, k)}>
 											{MODE_LABEL[k]}
 										</Button>
 									))}

@@ -20,14 +20,16 @@ export function peek<T>(key: string): { data: T; age: number } | null {
 
 /**
  * 带缓存地读: 新鲜期 (freshMs) 内直接返回缓存, 否则发请求; 同键请求在飞时复用同一个 Promise.
- * 首个调用方的 signal 会传给请求; 它取消时同键等待者拿到 abort 失败, 不进缓存, 下次轮询再拉.
+ * 共享的请求不带任何调用方的 signal: 一个调用方卸载或重拉时不能把同键的其它等待者一起取消 (那样写操作后的重拉会拿到 abort,
+ * 界面停在旧状态直到下一轮). 调用方取消只是不再理会结果, 请求本身由 http.ts 的超时兜底.
  */
 export function cachedRead<T>(key: string, freshMs: number, load: (signal?: AbortSignal) => Promise<Result<T>>, signal?: AbortSignal): Promise<Result<T>> {
 	const hit = peek<T>(key);
 	if (hit && hit.age < freshMs) return Promise.resolve({ ok: true, data: hit.data });
 	const running = inflight.get(key) as Promise<Result<T>> | undefined;
 	if (running) return running;
-	const p = load(signal).then((r) => {
+	void signal;
+	const p = load().then((r) => {
 		if (r.ok) store.set(key, { data: r.data, at: Date.now() });
 		return r;
 	});

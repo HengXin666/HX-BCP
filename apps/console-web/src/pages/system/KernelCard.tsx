@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Badge, Card, CardContent } from "@hx/ui";
+import { Badge, Card, CardContent } from "../../ui";
 import { usePoll } from "../../lib/hooks";
 import { FAMILIES, FAMILY, listKernels, shortName } from "../../lib/kernels";
 

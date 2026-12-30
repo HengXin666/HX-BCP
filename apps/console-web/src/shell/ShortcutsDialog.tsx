@@ -1,6 +1,6 @@
 /** 快捷键速查 (按 ? 打开): 全局, 跳转 (g 序列, 来自导航表), 浏览器页. */
 import type { JSX } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Kbd, KbdGroup } from "@hx/ui";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Kbd, KbdGroup } from "../ui";
 import { MOD_LABEL } from "../lib/hotkeys";
 import { NAV_ITEMS } from "./nav";
 

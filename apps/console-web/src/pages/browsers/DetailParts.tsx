@@ -1,6 +1,6 @@
 /** 详情抽屉各页共用的小件: 只读判定, 时间格式, 写按钮 (只读时 disabled 带提示), 小节卡片. */
 import type { JSX, ReactNode } from "react";
-import { Button } from "@hx/ui";
+import { Button } from "../../ui";
 import type { Env } from "../../lib/api";
 
 export const RO_HINT = "由 api 或 mcp 管理";
@@ -12,14 +12,14 @@ export function readOnly(env: Env): boolean {
 
 /** 毫秒时间戳转本地时间; 0 或缺失返回 null, 由 KV 显示 "未上报". */
 export function ts(ms: number | undefined | null): string | null {
-	return ms ? new Date(ms).toLocaleString() : null;
+	return ms ? new Date(ms).toLocaleString("zh-CN", { hour12: false }) : null;
 }
 
 /** 写按钮: 只读环境一律 disabled, 外层 span 带提示 (disabled 按钮自己收不到悬停). */
-export function WriteButton(props: { ro: boolean; onClick: () => void; busy?: boolean; children: ReactNode; variant?: "outline" | "destructive" | "default" }): JSX.Element {
+export function WriteButton(props: { ro: boolean; onClick: () => void; busy?: boolean; children: ReactNode; variant?: "outline" | "destructive" | "default"; testId?: string }): JSX.Element {
 	return (
 		<span title={props.ro ? RO_HINT : undefined} data-write-btn="" data-ro={props.ro ? "1" : "0"}>
-			<Button size="sm" variant={props.variant ?? "outline"} disabled={props.ro || props.busy} onClick={props.onClick}>
+			<Button size="sm" variant={props.variant ?? "outline"} disabled={props.ro || props.busy} onClick={props.onClick} data-testid={props.testId}>
 				{props.children}
 			</Button>
 		</span>

@@ -1,7 +1,7 @@
 /** 资源三页共用的小件: 工具条 (搜索 + 右侧按钮), 空态, 行内图标按钮, 删除确认, 表单行, 时间格式. */
 import type { JSX, ReactNode } from "react";
 import { Plus, Search } from "lucide-react";
-import { Button, EmptyState, Input, confirmDialog, toast } from "@hx/ui";
+import { Button, EmptyState, Input, confirmDialog, toast } from "../../ui";
 import type { Result } from "../../lib/api";
 import { optimistic } from "../../lib/cache";
 
@@ -23,13 +23,13 @@ export function ResToolbar(props: { query: string; onQuery: (q: string) => void;
  */
 export function ResEmpty(props: { kind: string; query: string; onClear: () => void; hint: string; onCreate: () => void }): JSX.Element {
 	if (props.query.trim())
-		return <EmptyState text={"没有匹配的" + props.kind} hint="换个关键字试试" action={<Button size="sm" variant="outline" onClick={props.onClear}>清除搜索</Button>} />;
-	return <EmptyState text={props.kind + "库是空的"} hint={props.hint} action={<Button size="sm" onClick={props.onCreate}><Plus className="size-4" />{"新建" + props.kind}</Button>} />;
+		return <EmptyState text={"没有匹配的" + props.kind} hint="换个关键字试试" action={<Button data-testid="res-clear-search" size="sm" variant="outline" onClick={props.onClear}>清除搜索</Button>} />;
+	return <EmptyState text={props.kind + "库是空的"} hint={props.hint} action={<Button data-testid="res-create-empty" size="sm" onClick={props.onCreate}><Plus className="size-4" />{"新建" + props.kind}</Button>} />;
 }
 
-export function IconBtn(props: { label: string; onClick: () => void; children: ReactNode; disabled?: boolean }): JSX.Element {
+export function IconBtn(props: { label: string; onClick: () => void; children: ReactNode; disabled?: boolean; testId?: string }): JSX.Element {
 	return (
-		<Button size="icon-sm" variant="ghost" title={props.label} aria-label={props.label} disabled={props.disabled} onClick={props.onClick}>
+		<Button size="icon-sm" variant="ghost" title={props.label} aria-label={props.label} disabled={props.disabled} onClick={props.onClick} data-testid={props.testId}>
 			{props.children}
 		</Button>
 	);
@@ -67,7 +67,7 @@ export function Row(props: { label: string; hint?: string; children: ReactNode }
 }
 
 export function fmtTime(ms: number | undefined): string {
-	return ms ? new Date(ms).toLocaleString() : "-";
+	return ms ? new Date(ms).toLocaleString("zh-CN", { hour12: false }) : "-";
 }
 
 /** 逗号或空白分隔转数组, 去重去空. */

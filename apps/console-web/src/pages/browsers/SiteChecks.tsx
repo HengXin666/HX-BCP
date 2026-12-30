@@ -4,7 +4,7 @@
  */
 import { useCallback, useState, type JSX } from "react";
 import { Play } from "lucide-react";
-import { Badge, Button, EmptyState, toast } from "@hx/ui";
+import { Badge, Button, EmptyState, toast } from "../../ui";
 import type { Env } from "../../lib/api";
 import { usePoll } from "../../lib/hooks";
 import { siteChecksApi, tone, VERDICT_TEXT, type CheckKind, type CheckState } from "../../lib/siteChecks";
@@ -15,7 +15,7 @@ const META: Record<CheckKind, { title: string; hint: string }> = {
 	audit: { title: "一致性自检", hint: "fingerprint-audit 的规则: 时区, 语言, WebRTC, 指纹字段是否互相矛盾. 约 5 分钟, 报告也会更新全局指纹结论." },
 };
 
-const when = (ms?: number): string => (ms ? new Date(ms).toLocaleString() : "");
+const when = (ms?: number): string => (ms ? new Date(ms).toLocaleString("zh-CN", { hour12: false }) : "");
 
 function Head(props: { s: CheckState }): JSX.Element | null {
 	const s = props.s;
@@ -76,7 +76,7 @@ export function SiteChecks(props: { env: Env }): JSX.Element {
 				const right = (
 					<>
 						<Head s={s} />
-						<Button size="sm" variant="outline" disabled={busy !== "" || s.state === "running"} onClick={() => void run(kind)} data-check-run={kind}>
+						<Button data-testid={"site-check-" + kind} size="sm" variant="outline" disabled={busy !== "" || s.state === "running"} onClick={() => void run(kind)} data-check-run={kind}>
 							<Play className="size-4" />{s.state === "running" ? "检测中" : s.state === "idle" ? "开始检测" : "重新检测"}
 						</Button>
 					</>
