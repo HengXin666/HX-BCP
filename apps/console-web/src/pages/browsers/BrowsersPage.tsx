@@ -5,8 +5,8 @@
  * 新建浏览器 / 新建文件夹 / 导入 / 打开环境 都在这里落地. 数据全走 lib 的带缓存读接口, 写操作由 lib 失效缓存.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "react";
-import { PanelLeft } from "lucide-react";
-import { Badge, Button, CollapsibleRail, EmptyState, Sheet, SheetContent, SheetHeader, SheetTitle, toast } from "@hx/ui";
+import { PanelLeft, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Badge, Button, EmptyState, Sheet, SheetContent, SheetHeader, SheetTitle, toast } from "../../ui";
 import { listEnvs, listFolders, type Env } from "../../lib/api";
 import { listen, type Command } from "../../lib/bus";
 import { chainOf, exitStateOf, upstreamKey } from "../../lib/chain";
@@ -198,9 +198,12 @@ export function BrowsersPage(props: { params: URLSearchParams; onParams: (q: Rec
 		<PendingContext.Provider value={act.pending}>
 		<div className="flex min-w-0 items-start gap-4" data-page="browsers">
 			<div className={RAIL_BOX}>
-				<CollapsibleRail className="h-full" collapsed={railCollapsed} onToggle={() => setRailCollapsed((c) => !c)} width={RAIL_WIDTH} toggleLabel="分组栏">
-					{(wide) => (wide ? <div className="h-full min-h-0">{rail}</div> : null)}
-				</CollapsibleRail>
+				<div className="flex h-full min-h-0 flex-col gap-1 transition-[width] duration-200 motion-reduce:transition-none" style={{ width: railCollapsed ? "2.25rem" : RAIL_WIDTH }} data-rail-collapsed={String(railCollapsed)}>
+					<Button size="icon-sm" variant="ghost" className="self-end" onClick={() => setRailCollapsed((c) => !c)} aria-label={railCollapsed ? "展开分组栏" : "收起分组栏"} data-testid="rail-toggle">
+						{railCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+					</Button>
+					{railCollapsed ? null : <div className="min-h-0 flex-1">{rail}</div>}
+				</div>
 			</div>
 			<div className="flex min-w-0 flex-1 flex-col gap-3">
 				<PageTitle

@@ -9,10 +9,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@hx/ui": "https://github.com/HengXin666/HX-UI/releases/download/v0.1.2/hx-ui-0.1.2.tgz",
+    "@hx/ui": "https://github.com/HengXin666/HX-UI/releases/download/v2.31.0/hx-ui-2.31.0.tgz",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "lucide-react": "^1.59.0"
+    "lucide-react": "^1.77.0",
+    "sonner": "^2.0.8"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",

@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { FolderInput, Play, Square, Tags, Trash2, X } from "lucide-react";
-import { Button, ButtonGroup, Card, CardContent } from "@hx/ui";
+import { Button, ButtonGroup, Card, CardContent } from "../../ui";
 
 export type BatchAction = "start" | "stop" | "move" | "tags" | "delete";
 

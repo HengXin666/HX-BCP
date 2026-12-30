@@ -4,7 +4,7 @@
  */
 import type { JSX } from "react";
 import { Eraser, RotateCw } from "lucide-react";
-import { Button, DataTable, EmptyState, confirmDialog, toast, type DataTableColumn } from "@hx/ui";
+import { Button, DataTable, EmptyState, confirmDialog, toast, type DataTableColumn } from "../../ui";
 import { systemApi, type Orphan } from "../../lib/api-res";
 import { usePoll } from "../../lib/hooks";
 

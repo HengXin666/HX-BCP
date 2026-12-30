@@ -8,9 +8,9 @@ import {
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-	SessionStatusDot,
+	StateDot,
 	Spinner,
-} from "@hx/ui";
+} from "../../ui";
 import type { Env } from "../../lib/api";
 import { LEAK_TEXT } from "../../lib/fp-form";
 import { isRunning } from "../../lib/env-query";
@@ -93,7 +93,7 @@ export function StatusCell({ env }: { env: Env }): JSX.Element {
 	if (env.in_use) {
 		return (
 			<span data-status-badge="busy" className="flex items-center gap-2 animate-in fade-in-0 duration-200" title={"api 或 mcp 自 " + when(env.in_use_since) + " 起占用"}>
-				<SessionStatusDot status="pending-input" />
+				<StateDot tone="busy" label="API 占用" live />
 				<Badge variant="warning"><Bot className="size-3" />API 占用</Badge>
 				<DnsLeakBadge env={env} />
 				<LeakIcon env={env} />
@@ -105,7 +105,7 @@ export function StatusCell({ env }: { env: Env }): JSX.Element {
 	if (isRunning(env)) {
 		return (
 			<span data-status-badge="running" className="flex items-center gap-2 animate-in fade-in-0 duration-200">
-				<SessionStatusDot status="running" className="overflow-hidden rounded-full" />
+				<StateDot tone="ok" label="运行中" live />
 				<Badge variant="success">运行中</Badge>
 				<DnsLeakBadge env={env} />
 				<LeakIcon env={env} />
@@ -115,7 +115,7 @@ export function StatusCell({ env }: { env: Env }): JSX.Element {
 	}
 	return (
 		<span data-status-badge="idle" className="flex items-center gap-2 t-aux text-muted-foreground animate-in fade-in-0 duration-200">
-			<SessionStatusDot status="idle" />
+			<StateDot tone="idle" label="未运行" />
 			<span title={env.last_open_at ? "上次打开 " + when(env.last_open_at) : "创建于 " + when(env.created_at) + ", 从未打开"}>{env.last_open_at ? "已停止" : "未启动"}</span>
 			<LeakIcon env={env} />
 			{restart}

@@ -4,7 +4,7 @@
  */
 import { useCallback, useState, type JSX } from "react";
 import { Play } from "lucide-react";
-import { Badge, Button, EmptyState, toast } from "@hx/ui";
+import { Badge, Button, EmptyState, toast } from "../../ui";
 import type { Env } from "../../lib/api";
 import { usePoll } from "../../lib/hooks";
 import { siteChecksApi, tone, VERDICT_TEXT, type CheckKind, type CheckState } from "../../lib/siteChecks";

@@ -1,7 +1,7 @@
 /** 全局链路: 浏览器服务 8325 -> 缓存代理 8898 -> 上游出口 -> 目标站点, 每段的实况与数字. 缺的数据写未上报. */
 import { useEffect, useMemo, type JSX, type ReactNode } from "react";
 import { LoaderCircle, RotateCw } from "lucide-react";
-import { Button, Skeleton, EmptyState } from "@hx/ui";
+import { Button, Skeleton, EmptyState } from "../../ui";
 import { cacheStats, listEnvs, listProxies, serviceStatus, type CacheStats } from "../../lib/api";
 import { STATE_TEXT, distribution, fmtBytes, fmtPct, hitRate, upstreamKey, type SegKey, type SegState } from "../../lib/chain";
 import { usePoll, useExitChecks } from "../../lib/hooks";

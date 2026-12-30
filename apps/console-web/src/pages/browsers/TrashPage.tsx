@@ -3,7 +3,7 @@
  * 列表与写操作都走 opsApi (trash 读, restore / purge 写), 写后由 api-ops 失效缓存, 这里 reload.
  */
 import { useState, type JSX } from "react";
-import { Button, Checkbox, DataTable, EmptyState, confirmDialog, toast, type DataTableColumn } from "@hx/ui";
+import { Button, Checkbox, DataTable, EmptyState, confirmDialog, toast, type DataTableColumn } from "../../ui";
 import type { Env, Result } from "../../lib/api";
 import { opsApi, ago } from "../../lib/api-ops";
 import { runBatch } from "../../lib/api-write";

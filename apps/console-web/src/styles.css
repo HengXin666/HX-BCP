@@ -1,6 +1,5 @@
 @import "tailwindcss";
-@import "@hx/ui/tokens.css";
-@import "@hx/ui/styles.css";
+@import "@hx/ui/tailwind.css";
 @source "../node_modules/@hx/ui/dist";
 
 /*
@@ -37,18 +36,6 @@
 	--fs-2xl: 20px;
 }
 /* 库组件里的半档间距并到 4 的倍数: px-2.5 (10) -> 8, gap-0.5 (2) -> 4, gap-1.5 (6) -> 8, gap-2.5 (10) -> 12. 不进 layer. */
-.px-2\.5 {
-	padding-inline: 8px;
-}
-.gap-0\.5 {
-	gap: 4px;
-}
-.gap-1\.5 {
-	gap: 8px;
-}
-.gap-2\.5 {
-	gap: 12px;
-}
 @utility t-page {
 	font-size: 20px;
 	font-weight: 600;
@@ -161,47 +148,11 @@ table.env-table {
  * 所有 DataTable (浏览器表, 代理, 扩展, 模板, 孤儿进程): 行高 40px, 单元格上下不留内边距, 左右 8px;
  * 表头 11px 大写加宽 muted. 库默认是 py-1.5 / py-2 (6px / 8px, 行高随内容浮动), 这里统一掉.
  */
-table.border-collapse > tbody > tr > td,
-table.border-collapse > thead > tr > th {
-	height: 40px;
-	padding-top: 0;
-	padding-bottom: 0;
-	padding-left: 8px;
-	padding-right: 8px;
-}
-table.border-collapse > thead > tr > th {
-	font-size: 11px;
-	font-weight: 500;
-	line-height: 14px;
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
-	color: var(--muted-foreground);
-}
-table.border-collapse > tbody > tr > td {
-	font-size: 13px;
-	line-height: 20px;
-}
 /* 数字列 (DataTable numeric: 次数, 条数, PID) 右对齐由库给出, 这里补等宽字体, 上下行的位数对齐. */
-table.border-collapse > tbody > tr > td.tabular-nums {
-	font-family: var(--font-mono);
-}
 /*
  * @hx/ui 组件内部写死的任意字号 (text-[9px] ... text-[14px]) 也并进六档, 不改库源码:
  * 9/10/10.5 -> 11, 11.5 -> 12, 12.5/13.5/14 -> 13. 不进 layer, 优先级高于库的 utilities.
  */
-.text-\[9px\],
-.text-\[10px\],
-.text-\[10\.5px\] {
-	font-size: 11px;
-}
-.text-\[11\.5px\] {
-	font-size: 12px;
-}
-.text-\[12\.5px\],
-.text-\[13\.5px\],
-.text-\[14px\] {
-	font-size: 13px;
-}
 
 
 /* ============================================================================
@@ -235,7 +186,7 @@ html {
 	-webkit-backdrop-filter: saturate(1.4) blur(10px);
 }
 .brand-mark {
-	background: linear-gradient(135deg, color-mix(in oklab, var(--primary) 70%, transparent), color-mix(in oklab, var(--done) 55%, transparent));
+	background: linear-gradient(135deg, color-mix(in oklab, var(--primary) 70%, transparent), color-mix(in oklab, var(--success) 55%, transparent));
 	box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 12%, transparent);
 }
 .nav-item {
@@ -247,7 +198,7 @@ html {
 	color: var(--foreground);
 }
 .nav-item[data-active="true"] {
-	color: var(--heading);
+	color: var(--foreground);
 	background: var(--accent);
 }
 .nav-item[data-active="true"]::before {
@@ -258,14 +209,14 @@ html {
 	bottom: 6px;
 	width: 3px;
 	border-radius: 0 3px 3px 0;
-	background: var(--link);
+	background: var(--primary);
 }
 .search-trigger {
 	background: var(--muted);
 	transition: border-color 150ms ease-out, color 150ms ease-out;
 }
 .search-trigger:hover {
-	border-color: color-mix(in oklab, var(--link) 50%, var(--border));
+	border-color: color-mix(in oklab, var(--primary) 50%, var(--border));
 	color: var(--foreground);
 }
 .page-enter {
@@ -307,7 +258,7 @@ html {
 	transform: none;
 }
 .list-row {
-	border-bottom: 1px solid var(--border-muted);
+	border-bottom: 1px solid var(--border);
 	transition: background-color 150ms ease-out;
 }
 .list-row:last-child {
@@ -317,7 +268,7 @@ html {
 	background: color-mix(in oklab, var(--accent) 60%, transparent);
 }
 .bar-row:not(:disabled):hover {
-	color: var(--heading);
+	color: var(--foreground);
 }
 
 /* 浏览器页工具条 */
@@ -329,18 +280,18 @@ html {
 	color: var(--foreground);
 }
 .status-chip[data-active="true"] {
-	color: var(--heading);
+	color: var(--foreground);
 	background: var(--card);
-	box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border-muted);
+	box-shadow: var(--shadow-soft), inset 0 0 0 1px var(--border);
 }
 .filter-chip {
 	background: color-mix(in oklab, var(--primary) 10%, transparent);
-	border-color: color-mix(in oklab, var(--link) 35%, var(--border));
+	border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
 }
 
 /* 浮动批量条: 唯一允许的大阴影, 进场从下方滑入 */
 .batch-bar-inner {
-	box-shadow: 0 10px 30px -8px hsl(0 0% 0% / 0.45), 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent);
+	box-shadow: 0 10px 30px -8px color-mix(in oklab, var(--foreground) 30%, transparent), 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent);
 	animation: batch-in 200ms var(--ease-out-soft);
 }
 @keyframes batch-in {
@@ -355,15 +306,6 @@ html {
 }
 
 /* 表格密度: 舒适 44px, 紧凑 32px (默认 40px 由上面的 DataTable 统一规则给出) */
-[data-density="comfy"] table.border-collapse > tbody > tr > td {
-	height: 44px;
-}
-[data-density="compact"] table.border-collapse > tbody > tr > td {
-	height: 32px;
-}
-[data-density="compact"] table.border-collapse > thead > tr > th {
-	height: 32px;
-}
 .env-table > tbody > tr:hover > td {
 	background: color-mix(in oklab, var(--accent) 55%, transparent);
 }

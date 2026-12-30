@@ -1,6 +1,6 @@
 import type { JSX, ReactNode, SyntheticEvent } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
-import { Button, Checkbox, DataTable, EmptyState, type DataTableColumn } from "@hx/ui";
+import { Button, Checkbox, DataTable, EmptyState, type DataTableColumn } from "../../ui";
 import type { Env } from "../../lib/api";
 import type { EnvQuery, SortKey } from "../../lib/env-query";
 import type { Seg } from "../../lib/chain";

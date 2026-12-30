@@ -4,7 +4,7 @@
  */
 import { useState, type JSX } from "react";
 import { Copy, Eye, EyeOff, KeyRound, RotateCw, ShieldCheck } from "lucide-react";
-import { Badge, Button, Card, CardContent, EmptyState, InputField, Switch, confirmDialog, toast } from "@hx/ui";
+import { Badge, Button, Card, CardContent, EmptyState, InputField, Switch, confirmDialog, toast } from "../../ui";
 import { PageLoading } from "../PageLoading";
 import { accessApi, accessInfo, snippets } from "../../lib/access";
 import { usePoll } from "../../lib/hooks";
@@ -92,7 +92,7 @@ export function AccessPage(): JSX.Element {
 					{TABS.map((t) => <Button key={t.id} size="sm" variant={tab === t.id ? "primary" : "ghost"} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>{t.label}</Button>)}
 					<Button size="sm" variant="outline" className="ml-auto" onClick={() => void copy(snippets(a, project.trim(), true)[tab], "示例 (含真实密钥)")}><Copy className="size-4" />复制</Button>
 				</div>
-				<pre className="max-h-72 overflow-auto rounded-md border border-border-muted bg-muted/40 p-3 font-mono t-aux" data-access-snippet={tab}>{code[tab]}</pre>
+				<pre className="max-h-72 overflow-auto rounded-md border border-border bg-muted/40 p-3 font-mono t-aux" data-access-snippet={tab}>{code[tab]}</pre>
 			</Block>
 
 			<Block title="通道规则">

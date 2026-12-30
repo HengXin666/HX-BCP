@@ -1,6 +1,6 @@
 /** 详情抽屉各页共用的小件: 只读判定, 时间格式, 写按钮 (只读时 disabled 带提示), 小节卡片. */
 import type { JSX, ReactNode } from "react";
-import { Button } from "@hx/ui";
+import { Button } from "../../ui";
 import type { Env } from "../../lib/api";
 
 export const RO_HINT = "由 api 或 mcp 管理";

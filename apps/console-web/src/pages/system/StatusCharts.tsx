@@ -3,7 +3,7 @@
  * 放进 360 点的环形缓冲 (约 1 小时), 缓冲在模块里, 切走再回来不清空; 图上标明 "本页打开以来". 内核分布按全部环境的配置内核计.
  */
 import { useEffect, useMemo, useState, type JSX } from "react";
-import { Card, CardContent, HxAreaChart, HxPieChart } from "@hx/ui";
+import { AreaTrend, Card, CardContent, Donut } from "../../ui";
 import { listEnvs, serviceStatus } from "../../lib/api";
 import { usePoll } from "../../lib/hooks";
 
@@ -66,10 +66,10 @@ export function StatusCharts(): JSX.Element {
 	return (
 		<div className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
 			<ChartCard kind="running" points={pts.length} title={"运行中实例" + (last === null ? " 未上报" : " " + last)} note={"本页打开以来, 每 10 秒一点, " + pts.length + " / " + CAP}>
-				<HxAreaChart data={pts} series={[{ dataKey: "running", name: "运行中" }]} height={180} />
+				<AreaTrend data={pts} x="name" series={[{ key: "running", label: "运行中" }]} domain={[0, "auto"]} height={180} />
 			</ChartCard>
 			<ChartCard kind="kernels" points={pie.length} title="内核分布" note={pie.length ? pie.reduce((s, p) => s + p.value, 0) + " 个环境" : "未上报"}>
-				<HxPieChart data={pie} height={180} innerRadius={48} />
+				<Donut data={pie.map((p) => ({ key: p.name, label: p.name, value: p.value }))} centerLabel="环境" />
 			</ChartCard>
 		</div>
 	);

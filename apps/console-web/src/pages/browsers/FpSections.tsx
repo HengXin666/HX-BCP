@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from "react";
-import { Badge, InputField, SelectField, Switch, Textarea } from "@hx/ui";
+import { Badge, InputField, SelectField, Switch, Textarea } from "../../ui";
 import { AUTO, LEAK_TEXT, PRESETS, dangers, type FpForm } from "../../lib/fp-form";
 import type { Family, Kernel } from "../../lib/kernels";
 import { KernelPicker } from "./KernelBits";

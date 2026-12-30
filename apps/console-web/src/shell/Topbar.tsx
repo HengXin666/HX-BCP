@@ -19,7 +19,7 @@ import {
 	Kbd,
 	KbdGroup,
 	StateDot,
-} from "@hx/ui";
+} from "../ui";
 import { MOD_LABEL } from "../lib/hotkeys";
 import { THEME_LABEL, useTheme, type ThemeMode } from "../lib/theme";
 import { groupOf, type NavItem } from "./nav";
@@ -44,7 +44,7 @@ export function Topbar(props: { active: NavItem; stats: ShellStats; onMenu: () =
 	const { mode, setMode } = useTheme();
 	const ThemeIcon = THEME_ICON[mode];
 	return (
-		<header className="topbar sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border-muted px-3 md:px-6" data-topbar="">
+		<header className="topbar sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border px-3 md:px-6" data-topbar="">
 			<Button size="icon-sm" variant="ghost" className="md:hidden" onClick={props.onMenu} aria-label="打开导航">
 				<Menu className="size-4" />
 			</Button>

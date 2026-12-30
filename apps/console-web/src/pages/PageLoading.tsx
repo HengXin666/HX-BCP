@@ -3,7 +3,7 @@
  * 浏览器页有自己的分组栏版式, 用 browsers/PageSkeleton.
  */
 import type { JSX } from "react";
-import { Skeleton } from "@hx/ui";
+import { Skeleton } from "../ui";
 
 export function PageLoading(props: { layout?: "table" | "cards"; rows?: number }): JSX.Element {
 	const n = props.rows ?? (props.layout === "cards" ? 6 : 8);

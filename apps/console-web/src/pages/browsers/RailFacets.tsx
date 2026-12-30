@@ -1,6 +1,6 @@
 import { useState, type JSX, type ReactNode } from "react";
 import { Bot, ChevronRight, Tag, Users } from "lucide-react";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger, StateDot, EmptyState } from "@hx/ui";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger, StateDot, EmptyState } from "../../ui";
 import type { Env } from "../../lib/api";
 import { matchStatus, type EnvQuery, type StatusFilter } from "../../lib/env-query";
 import { familyStyle, shortName, type Kernel, type KernelView } from "../../lib/kernels";

@@ -61,9 +61,9 @@ type FamilyStyle = { name: string; how: string; dot: string; chip: string };
 
 /** 各族的展示: 名称, 配置方式, 颜色 (blink 天蓝, gecko 橙, webkit 灰紫). 只用于界面, 判据在后端 kernels.family_of. */
 export const FAMILY: Record<Family, FamilyStyle> = {
-	blink: { name: "Chromium 系", how: "Preferences JSON + CDP", dot: "bg-sky-500", chip: "border-sky-500/40 bg-sky-500/10 text-sky-500" },
-	gecko: { name: "Firefox 系", how: "user.js + 远程调试协议", dot: "bg-orange-500", chip: "border-orange-500/40 bg-orange-500/10 text-orange-500" },
-	webkit: { name: "WebKit 系", how: "MiniBrowser 用户脚本 / 本机 runner / Safarier CLI, 均无 CDP", dot: "bg-violet-500", chip: "border-violet-500/40 bg-violet-500/10 text-violet-500" },
+	blink: { name: "Chromium 系", how: "Preferences JSON + CDP", dot: "bg-chart-1", chip: "border-chart-1/40 bg-chart-1/10 text-chart-1" },
+	gecko: { name: "Firefox 系", how: "user.js + 远程调试协议", dot: "bg-chart-4", chip: "border-chart-4/40 bg-chart-4/10 text-chart-4" },
+	webkit: { name: "WebKit 系", how: "MiniBrowser 用户脚本 / 本机 runner / Safarier CLI, 均无 CDP", dot: "bg-chart-3", chip: "border-chart-3/40 bg-chart-3/10 text-chart-3" },
 };
 
 export const FAMILIES: Family[] = ["blink", "gecko", "webkit"];

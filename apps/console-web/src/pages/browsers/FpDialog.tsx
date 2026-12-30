@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type JSX } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Spinner, Tabs, TabsContent, TabsList, TabsTrigger } from "@hx/ui";
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Spinner, Tabs, TabsContent, TabsList, TabsTrigger } from "../../ui";
 import type { Env } from "../../lib/api";
 import { BLANK_FORM, bodyOf, formOf, problems, type FpForm } from "../../lib/fp-form";
 import { defaultKernel, envFamily, type Kernel } from "../../lib/kernels";

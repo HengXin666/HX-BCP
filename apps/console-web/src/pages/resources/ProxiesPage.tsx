@@ -4,7 +4,7 @@
  */
 import { useMemo, useState, type JSX } from "react";
 import { LoaderCircle, Pencil, Plus, Radar, Trash2 } from "lucide-react";
-import { Badge, Button, Checkbox, DataTable, EmptyState, type DataTableColumn } from "@hx/ui";
+import { Badge, Button, Checkbox, DataTable, EmptyState, type DataTableColumn } from "../../ui";
 import { proxyApi, type ProxyBody, type ProxyItem } from "../../lib/api-res";
 import { checkExit, runBatch, type ExitCheck } from "../../lib/api-write";
 import { KEYS } from "../../lib/cache";

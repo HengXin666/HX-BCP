@@ -1,7 +1,7 @@
 /** 详情抽屉的 缓存 与 账号包 两页. 写操作 (挂载, 卸载, 清理, 导出) 在只读环境上全部 disabled. */
 import { useCallback, useState, type JSX } from "react";
 import { Download, Eraser, Play, Square } from "lucide-react";
-import { Badge, Checkbox, Input, confirmDialog, toast } from "@hx/ui";
+import { Badge, Checkbox, Input, confirmDialog, toast } from "../../ui";
 import { cacheStats, hxcpStatus, type Env } from "../../lib/api";
 import { detailApi, downloadJson } from "../../lib/api-res";
 import { fmtBytes, fmtPct, hitRate } from "../../lib/chain";

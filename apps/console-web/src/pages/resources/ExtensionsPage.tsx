@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState, type JSX } from "react";
 import { Link2, Pencil, Plus, Trash2 } from "lucide-react";
-import { Badge, Button, DataTable, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, EmptyState, Input, type DataTableColumn } from "@hx/ui";
+import { Badge, Button, DataTable, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, EmptyState, Input, type DataTableColumn } from "../../ui";
 import { extensionApi, type ExtensionBody, type ExtensionItem } from "../../lib/api-res";
 import { KEYS } from "../../lib/cache";
 import { usePoll } from "../../lib/hooks";

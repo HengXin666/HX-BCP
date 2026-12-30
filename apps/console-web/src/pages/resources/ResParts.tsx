@@ -1,7 +1,7 @@
 /** 资源三页共用的小件: 工具条 (搜索 + 右侧按钮), 空态, 行内图标按钮, 删除确认, 表单行, 时间格式. */
 import type { JSX, ReactNode } from "react";
 import { Plus, Search } from "lucide-react";
-import { Button, EmptyState, Input, confirmDialog, toast } from "@hx/ui";
+import { Button, EmptyState, Input, confirmDialog, toast } from "../../ui";
 import type { Result } from "../../lib/api";
 import { optimistic } from "../../lib/cache";
 

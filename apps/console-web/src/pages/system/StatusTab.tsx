@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Badge, StatCard, StatGrid } from "@hx/ui";
+import { Badge, StatCard, StatGrid } from "../../ui";
 import { fingerprintVerdict } from "../../lib/api";
 import { usePoll } from "../../lib/hooks";
 import { GlobalChain } from "./GlobalChain";

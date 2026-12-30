@@ -8,7 +8,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 	InputField,
-} from "@hx/ui";
+} from "../ui";
 import { parseHash } from "../lib/router";
 import { sessionApi } from "../lib/session";
 

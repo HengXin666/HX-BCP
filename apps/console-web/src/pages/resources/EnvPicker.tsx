@@ -1,6 +1,7 @@
-/** 资源绑定或应用到环境时的多选: Combobox 只列人类组可写的环境 (API 组只读, 不出现在候选里). */
+/** 资源绑定或应用到环境时的多选: 只列人类组可写的环境 (API 组只读, 不出现在候选里); 弹层里可搜索, 勾选即生效. */
 import { useMemo, type JSX } from "react";
-import { Combobox, type ComboboxOption } from "@hx/ui";
+import { Check, ChevronsUpDown } from "lucide-react";
+import { Badge, Button, Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, Popover, PopoverContent, PopoverTrigger } from "../../ui";
 import { listEnvs, type Env } from "../../lib/api";
 import { usePoll } from "../../lib/hooks";
 
@@ -12,21 +13,37 @@ export function useHumanEnvs(): { envs: Env[]; error: string } {
 }
 
 export function EnvPicker(props: { envs: Env[]; value: string[]; onChange: (ids: string[]) => void; disabled?: boolean }): JSX.Element {
-	const options: ComboboxOption[] = useMemo(
-		() => props.envs.map((e) => ({ value: e.id, label: e.name + (e.folder ? " (" + e.folder + ")" : ""), keywords: [e.id, e.folder, ...(e.tags ?? [])] })),
-		[props.envs],
-	);
+	const picked = new Set(props.value);
+	const toggle = (id: string): void => props.onChange(picked.has(id) ? props.value.filter((x) => x !== id) : [...props.value, id]);
+	const names = props.envs.filter((e) => picked.has(e.id)).map((e) => e.name);
 	return (
-		<Combobox
-			multiple
-			options={options}
-			value={props.value}
-			onValueChange={props.onChange}
-			disabled={props.disabled}
-			placeholder="选择人类组环境"
-			searchPlaceholder="按名称, id, 文件夹, 标签搜索"
-			emptyText="没有可写的人类组环境"
-			className="w-full"
-		/>
+		<Popover>
+			<PopoverTrigger asChild>
+				<Button variant="outline" className="w-full justify-between" disabled={props.disabled} data-testid="env-picker" aria-label="选择人类组环境">
+					<span className="flex min-w-0 items-center gap-1 truncate">
+						{names.length ? names.slice(0, 3).map((n) => <Badge key={n} variant="secondary" className="max-w-24 truncate">{n}</Badge>) : <span className="text-muted-foreground">选择人类组环境</span>}
+						{names.length > 3 ? <Badge variant="outline">{"+" + (names.length - 3)}</Badge> : null}
+					</span>
+					<ChevronsUpDown className="size-4 opacity-50" />
+				</Button>
+			</PopoverTrigger>
+			<PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+				<Command>
+					<CommandInput placeholder="按名称, id, 文件夹, 标签搜索" />
+					<CommandList>
+						<CommandEmpty>没有可写的人类组环境</CommandEmpty>
+						<CommandGroup>
+							{props.envs.map((e) => (
+								<CommandItem key={e.id} value={[e.name, e.id, e.folder, ...(e.tags ?? [])].join(" ")} onSelect={() => toggle(e.id)} data-testid={"env-picker-item-" + e.id}>
+									<Check className={"size-4 " + (picked.has(e.id) ? "opacity-100" : "opacity-0")} />
+									<span className="truncate">{e.name}</span>
+									{e.folder ? <span className="ml-auto t-aux text-muted-foreground">{e.folder}</span> : null}
+								</CommandItem>
+							))}
+						</CommandGroup>
+					</CommandList>
+				</Command>
+			</PopoverContent>
+		</Popover>
 	);
 }

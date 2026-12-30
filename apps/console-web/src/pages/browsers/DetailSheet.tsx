@@ -26,7 +26,7 @@ import {
 	TabsTrigger,
 	Textarea,
 	toast,
-} from "@hx/ui";
+} from "../../ui";
 import { envStatus, type Env, type Result } from "../../lib/api";
 import { opsApi, type DoctorCheck, type DoctorReport } from "../../lib/api-ops";
 import { STATE_TEXT, upstreamKey, type Seg } from "../../lib/chain";
@@ -515,14 +515,13 @@ export function DetailSheet(props: {
 			<SheetContent
 				side="right"
 				className="w-full gap-0 sm:w-[520px] sm:max-w-[520px]"
-				overlayClassName="hidden"
 				onInteractOutside={(e) => e.preventDefault()}
 				onOpenAutoFocus={(e) => e.preventDefault()}
 				data-detail-sheet=""
 			>
 				<SheetHeader className="pb-2">
 					<SheetTitle className="flex items-center gap-2 truncate font-mono">
-						<span className={"size-2 shrink-0 rounded-full " + (env?.runtime ? "bg-emerald-500" : "bg-muted-foreground/40")} />
+						<span className={"size-2 shrink-0 rounded-full " + (env?.runtime ? "bg-success" : "bg-muted-foreground/40")} />
 						<span className="truncate">{env?.name ?? ""}</span>
 						{env?.pending_restart ? <Badge variant="warning" className="shrink-0">待重启</Badge> : null}
 						{env && !env.runtime && mark && !mark.expected ? (

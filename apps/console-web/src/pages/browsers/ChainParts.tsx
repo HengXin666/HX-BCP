@@ -1,7 +1,7 @@
 /** 链路的视觉零件: 段图标, 段节点, 段间连线, 状态角标, 键值行. 表格链路条, 详情面板, 状态页共用. */
 import type { JSX, ReactNode } from "react";
 import { Crosshair, Database, Fingerprint, Globe, type LucideIcon } from "lucide-react";
-import { Badge } from "@hx/ui";
+import { Badge } from "../../ui";
 import { STATE_TEXT, type SegKey, type SegState } from "../../lib/chain";
 
 export const SEG_ICON: Record<SegKey, LucideIcon> = { env: Fingerprint, cache: Database, exit: Globe, target: Crosshair };

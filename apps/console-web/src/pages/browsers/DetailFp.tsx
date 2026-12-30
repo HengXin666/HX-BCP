@@ -1,7 +1,7 @@
 /** 详情抽屉的 指纹 与 Cookies 两页. 两者都要环境在跑 (经 CDP 实测), 不在跑时写后端给的原因与 "未上报". */
 import { useCallback, useMemo, type JSX } from "react";
 import { Download, RotateCw } from "lucide-react";
-import { Badge, Button, DataTable, EmptyState, type DataTableColumn } from "@hx/ui";
+import { Badge, Button, DataTable, EmptyState, type DataTableColumn } from "../../ui";
 import type { Env, EnvFingerprint } from "../../lib/api";
 import { detailApi, downloadJson, type CookieItem, type FpObserved } from "../../lib/api-res";
 import { usePoll } from "../../lib/hooks";

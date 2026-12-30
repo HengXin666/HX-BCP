@@ -5,7 +5,7 @@
  */
 import { useEffect, useState, type JSX } from "react";
 import { Check, FlaskConical, RotateCw, Save, Star, X } from "lucide-react";
-import { Badge, Button, Card, CardContent, EmptyState, InputField, toast } from "@hx/ui";
+import { Badge, Button, Card, CardContent, EmptyState, InputField, toast } from "../../ui";
 import { PageLoading } from "../PageLoading";
 import { usePoll } from "../../lib/hooks";
 import { FAMILIES, FAMILY, FEATURE_LABEL, kernelApi, kernelsDetail, missingText, platformTag, type Kernel, type KernelFeatures, type ProbeResult } from "../../lib/kernels";

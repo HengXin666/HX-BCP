@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type JSX, type RefObject } from "react";
-import { Pagination } from "@hx/ui";
+import { Pagination } from "../../ui";
 import type { Env } from "../../lib/api";
 import type { Seg } from "../../lib/chain";
 import type { EnvQuery, QueryResult, SortKey } from "../../lib/env-query";

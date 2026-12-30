@@ -5,7 +5,7 @@
  * 两者都新建一个人类组环境. 失败在对话框里写后端原文, 并弹错误提示.
  */
 import { useEffect, useState, type JSX } from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, SelectField, toast } from "@hx/ui";
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, SelectField, toast } from "../../ui";
 import { importApi } from "../../lib/api-res";
 import { Row } from "../resources/ResParts";
 

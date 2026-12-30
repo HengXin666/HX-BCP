@@ -1,5 +1,5 @@
 import { createContext, useContext, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { confirmDialog, toast } from "@hx/ui";
+import { confirmDialog, toast } from "../../ui";
 import type { Env, Result } from "../../lib/api";
 import { batchOp, envApi, folderApi, type BatchOp, type BatchOutcome } from "../../lib/api-write";
 import { KEYS, optimistic } from "../../lib/cache";

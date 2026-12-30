@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Skeleton } from "@hx/ui";
+import { Skeleton } from "../../ui";
 
 /** 首次加载的骨架: 左侧分组栏 (宽屏), 页头, 工具条, 12 行表格. 形状与真实布局一致, 数据到了原位替换, 不跳版. */
 export function PageSkeleton(): JSX.Element {

@@ -3,7 +3,7 @@
  * 操作是 聚焦窗口 / 重启 / 停止. 写操作后 invalidate 由 api-write / api-ops 内部完成, 这里只 reload.
  */
 import { useState, type JSX } from "react";
-import { Badge, Button, Card, CardContent, EmptyState, Input, Spinner, toast } from "@hx/ui";
+import { Badge, Button, Card, CardContent, EmptyState, Input, Spinner, toast } from "../../ui";
 import { listEnvs, type Env, type Result } from "../../lib/api";
 import { opsApi, ago } from "../../lib/api-ops";
 import { envApi } from "../../lib/api-write";
@@ -29,7 +29,7 @@ function LiveCard(props: { env: Env; busy: string; act: (op: string, call: () =>
 		<Card variant="muted" data-live-env={e.id}>
 			<CardContent className="flex flex-col gap-2 p-4">
 				<div className="flex items-center gap-2">
-					<span className="size-2 shrink-0 rounded-full bg-emerald-500" />
+					<span className="size-2 shrink-0 rounded-full bg-success" />
 					<span className="t-card min-w-0 flex-1 truncate" title={e.name}>
 						{e.name}
 					</span>

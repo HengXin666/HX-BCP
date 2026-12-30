@@ -1,6 +1,6 @@
 import { useState, type JSX } from "react";
 import { ChevronDown, Folder, Lock } from "lucide-react";
-import { Checkbox, Collapsible, CollapsibleContent, CollapsibleTrigger, EmptyState } from "@hx/ui";
+import { Checkbox, Collapsible, CollapsibleContent, CollapsibleTrigger, EmptyState } from "../../ui";
 import type { Env } from "../../lib/api";
 import type { Seg } from "../../lib/chain";
 import { ChainStrip } from "./ChainStrip";

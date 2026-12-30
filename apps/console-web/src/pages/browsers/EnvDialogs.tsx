@@ -9,7 +9,7 @@ import {
 	DialogTitle,
 	InputField,
 	SelectField,
-} from "@hx/ui";
+} from "../../ui";
 import type { Env } from "../../lib/api";
 import { envFamily, type Kernel } from "../../lib/kernels";
 import { KernelPicker } from "./KernelBits";

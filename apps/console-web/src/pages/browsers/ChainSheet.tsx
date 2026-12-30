@@ -1,7 +1,7 @@
 /** 链路详情: 一个环境从浏览器到目标站点的四段, 每段的实况与数字, 以及换掉它会影响什么. 缺的数据写未上报. */
 import { useCallback, useEffect, type JSX } from "react";
 import { LoaderCircle, RotateCw } from "lucide-react";
-import { Button, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Skeleton } from "@hx/ui";
+import { Button, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Skeleton } from "../../ui";
 import { cacheStats, envStatus, fingerprintVerdict, hxcpStatus, type Env } from "../../lib/api";
 import { SEG_IMPACT, STATE_TEXT, chainOf, fmtBytes, fmtPct, hitRate, upstreamKey } from "../../lib/chain";
 import { usePoll, type ExitChecks } from "../../lib/hooks";

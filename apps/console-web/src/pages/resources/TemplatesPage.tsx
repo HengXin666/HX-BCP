@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState, type JSX } from "react";
 import { Pencil, Plus, Stamp, Trash2 } from "lucide-react";
-import { Button, DataTable, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, EmptyState, Input, Textarea, toast, type DataTableColumn } from "@hx/ui";
+import { Button, DataTable, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, EmptyState, Input, Textarea, toast, type DataTableColumn } from "../../ui";
 import { templateApi, type TemplateBody, type TemplateItem } from "../../lib/api-res";
 import { envApi, runBatch } from "../../lib/api-write";
 import { KEYS } from "../../lib/cache";

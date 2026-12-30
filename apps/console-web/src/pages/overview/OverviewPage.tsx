@@ -3,7 +3,7 @@
  * 中间是待处理清单 (待重启 / 指纹非绿 / 缓存引擎未跑), 下面是最近打开的浏览器. 全部只读, 走带缓存的读接口.
  */
 import { useMemo, type JSX } from "react";
-import { Badge, Button, Card, CardContent, EmptyState, StatCard, StatGrid } from "@hx/ui";
+import { Badge, Button, Card, CardContent, EmptyState, StatCard, StatGrid } from "../../ui";
 import { cacheStats, fingerprintVerdict, listEnvs, serviceStatus, type Env } from "../../lib/api";
 import { ago } from "../../lib/api-ops";
 import { usePoll } from "../../lib/hooks";
@@ -104,7 +104,7 @@ export function OverviewPage(props: { go: Go }): JSX.Element {
 					) : (
 						recent.map((e) => (
 							<button key={e.id} type="button" className="flex items-center gap-2 rounded px-1 py-1 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => props.go(["browsers"], { q: e.name })}>
-								<span className={"size-2 shrink-0 rounded-full " + (e.in_use ? "bg-emerald-500" : "bg-muted-foreground/40")} />
+								<span className={"size-2 shrink-0 rounded-full " + (e.in_use ? "bg-success" : "bg-muted-foreground/40")} />
 								<span className="min-w-0 flex-1 truncate">{e.name}</span>
 								<span className="t-aux text-muted-foreground">{e.folder || "未分组"}</span>
 								<span className="t-aux w-20 text-right text-muted-foreground">{ago(toMs(e.last_open_at))}</span>

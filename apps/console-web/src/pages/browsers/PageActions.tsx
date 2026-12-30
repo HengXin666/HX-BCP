@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { ChevronDown, FileArchive, Folder, FolderOpen, FolderPen, FolderPlus, FolderX, Import, Plus } from "lucide-react";
 import type { ImportKind } from "./ImportDialog";
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@hx/ui";
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../ui";
 
 /**
  * 浏览器页页头的主操作, 只在人类组出现: 主按钮新建浏览器; 导入 (现有 Firefox profile 目录, 账号包 JSON)
