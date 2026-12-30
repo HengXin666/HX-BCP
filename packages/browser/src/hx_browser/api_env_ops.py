@@ -167,6 +167,8 @@ async def start_env(env_id: str):
     env = s.get_env(env_id)
     if not env or env.deleted_at:
         raise HTTPException(404, "环境不存在" if not env else "环境在最近删除中, 请先恢复")
+    if (running := get_runtime(env.id)) is not None:
+        return ok({**env_dict(env), "runtime": (await fill_cdp_ws(running)).model_dump(), "already_running": True})
     m = manager()
     # match_ip + 代理: 检测出口 IP 并对齐时区
     if env.proxy.type != "no_proxy" and env.proxy.host:
@@ -190,13 +192,23 @@ async def start_env(env_id: str):
     # visible=true, 而窗口其实还没映射 (2026-10-02 gh-pool 栽过: 父进程拿不到真值,
     # 用户看到的是"点了没反应"). 等不到就如实回落成 false + reason.
     await wait_window_verdict(env.id)
-    info = get_runtime(env.id) or info
+    info = await fill_cdp_ws(get_runtime(env.id) or info)
     await hxcp_link.amount(env, info)
     s.add_log("env.start", {"id": env.id, "port": info.debug_port,
                             "visible": info.visible, "display": info.display})
     d = env_dict(env)
     d["runtime"] = info.model_dump()
     return ok(d)
+
+
+async def fill_cdp_ws(info):
+    """Browser level CDP ws on the runtime (Puppeteer connect needs it), left empty when CDP does not answer."""
+    if info.cdp_http and not info.cdp_ws and info.debug_port:
+        try:
+            info.cdp_ws = await cdp.get_browser_ws(info.debug_port, timeout=3)
+        except Exception:  # noqa: BLE001
+            pass
+    return info
 
 
 @router.post("/environments/{env_id}/stop")
