@@ -19,7 +19,8 @@ def via(proxy_port: int, url: str) -> tuple[bytes, str]:
 
 
 def main() -> int:
-    tmp = tempfile.mkdtemp(prefix="hxcp-e2e-proxy-")
+    holder = tempfile.TemporaryDirectory(prefix="hxcp-e2e-proxy-", ignore_cleanup_errors=True)
+    tmp = holder.name
     www = os.path.join(tmp, "www")
     os.makedirs(www)
     with open(os.path.join(www, "app.js"), "w") as f:

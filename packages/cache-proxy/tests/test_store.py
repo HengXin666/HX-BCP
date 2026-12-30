@@ -28,7 +28,8 @@ def test_key_stable():
     assert cache_key("GET", "https://x.test/a.js") == cache_key("get", "https://x.test/a.js")
 
 
-def test_put_get_roundtrip(tmp=tempfile.mkdtemp()):
+def test_put_get_roundtrip(tmp_path):
+    tmp = str(tmp_path)
     s = Store(tmp)
     e = s.put("https://x.test/a.js", "GET", 200, [["content-type", "text/javascript"]],
               b"console.log(1)", ttl=100, etag='"abc"')
@@ -39,7 +40,8 @@ def test_put_get_roundtrip(tmp=tempfile.mkdtemp()):
     s.close()
 
 
-def test_content_addressed_dedup(tmp=tempfile.mkdtemp()):
+def test_content_addressed_dedup(tmp_path):
+    tmp = str(tmp_path)
     s = Store(tmp)
     body = b"same-bytes"
     s.put("https://x.test/a.js", "GET", 200, [], body, ttl=100)
@@ -50,13 +52,15 @@ def test_content_addressed_dedup(tmp=tempfile.mkdtemp()):
     s.close()
 
 
-def test_oversize_rejected(tmp=tempfile.mkdtemp()):
+def test_oversize_rejected(tmp_path):
+    tmp = str(tmp_path)
     s = Store(tmp, max_entries_bytes=10)
     assert s.put("https://x.test/big.js", "GET", 200, [], b"x" * 11, ttl=100) is None
     s.close()
 
 
-def test_schema_mismatch_rebuilds(tmp=tempfile.mkdtemp()):
+def test_schema_mismatch_rebuilds(tmp_path):
+    tmp = str(tmp_path)
     s = Store(tmp)
     s.put("https://x.test/a.js", "GET", 200, [], b"v1", ttl=100)
     assert s.stats()["entries"] == 1
@@ -72,14 +76,16 @@ def test_schema_mismatch_rebuilds(tmp=tempfile.mkdtemp()):
     s2.close()
 
 
-def test_stats_after_close_degrades(tmp=tempfile.mkdtemp()):
+def test_stats_after_close_degrades(tmp_path):
+    tmp = str(tmp_path)
     s = Store(tmp)
     s.close()
     st = s.stats()
     assert st.get("closed") is True, "关闭后取统计必须降级而不是抛异常"
 
 
-def test_purge_expired(tmp=tempfile.mkdtemp()):
+def test_purge_expired(tmp_path):
+    tmp = str(tmp_path)
     s = Store(tmp)
     s.put("https://x.test/a.js", "GET", 200, [], b"old", ttl=0.01)
     time.sleep(0.05)

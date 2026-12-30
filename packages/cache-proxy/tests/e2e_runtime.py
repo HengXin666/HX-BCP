@@ -4,10 +4,11 @@
 这是真实部署形态 (引擎挂在浏览器旁, API 是长驻服务), 必须证明:
   API 不依赖与引擎同进程也能报告 engine_state=running 与真实计数。
 """
-import json, os, shutil, subprocess, sys, time, urllib.request, threading
+import json, os, shutil, subprocess, sys, time, urllib.request, threading, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
-CACHE = "/tmp/hxcp-xproc"
+_TMP = tempfile.TemporaryDirectory(prefix="hxcp-xproc-", ignore_cleanup_errors=True)
+CACHE = _TMP.name
 PORT = 28812
 API = 28813
 

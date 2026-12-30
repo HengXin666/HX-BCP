@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """MCP 端到端: 真起 stdio server, 用真 MCP 客户端列出并调用工具。"""
-import asyncio, json, os, shutil, sys
+import asyncio, json, os, shutil, sys, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 from hxcp.store import Store
 
-CACHE = "/tmp/hxcp-mcp-e2e"
+_TMP = tempfile.TemporaryDirectory(prefix="hxcp-mcp-e2e-", ignore_cleanup_errors=True)
+CACHE = _TMP.name
 os.environ["HXCP_CACHE"] = CACHE
 
 async def main():

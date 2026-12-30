@@ -5,14 +5,15 @@
   TestClient 兼容真实 socket/路由/序列化, 本仓库的铁律是"测试须走真实端到端路径"。
   这里用 uvicorn 真起在 loopback 上, 再用 urllib 真发请求。
 """
-import json, os, sys, threading, time, urllib.request, urllib.error
+import json, os, sys, threading, time, urllib.request, urllib.error, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
 from hxcp.store import Store
 import hxcp.api as api
 import uvicorn
 
-CACHE = "/tmp/hxcp-api-e2e"
+_TMP = tempfile.TemporaryDirectory(prefix="hxcp-api-e2e-", ignore_cleanup_errors=True)
+CACHE = _TMP.name
 PORT = 28811
 TOKEN = "smoke-token"
 

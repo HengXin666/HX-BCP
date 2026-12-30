@@ -20,7 +20,7 @@
 
 保留"总命中数"作为**诊断输出**而非判据: 数值异常时能看到, 但不因此判失败。
 """
-import json, os, sys, time
+import json, os, sys, time, tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 from hxcp.launcher import launch
@@ -31,7 +31,8 @@ from hxcp import policy
 
 TARGET = os.environ.get("HXCP_TARGET", "https://github.com/")
 PORT = int(os.environ.get("HXCP_PORT", "43500"))
-CACHE = os.environ.get("HXCP_CACHE", "/tmp/hxcp-e2e-cache")
+_TMP = tempfile.TemporaryDirectory(prefix="hxcp-e2e-", ignore_cleanup_errors=True)
+CACHE = os.environ.get("HXCP_CACHE") or os.path.join(_TMP.name, "cache")
 
 def fp_of(s):
     s.navigate("https://tls.browserleaks.com/json", settle=2.5)
@@ -46,7 +47,7 @@ def fp_of(s):
 def main():
     import shutil
     shutil.rmtree(CACHE, ignore_errors=True)
-    lc = launch(PORT, profile="/tmp/hxcp-e2e-profile")
+    lc = launch(PORT, profile=os.path.join(_TMP.name, "profile"))
     print("[e2e] 环境", lc.endpoint)
     try:
         s = Session(lc.endpoint, timeout=120)

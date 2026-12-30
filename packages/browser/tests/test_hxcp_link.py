@@ -40,11 +40,12 @@ class HxcpLinkTest(unittest.TestCase):
         self._save.start()
         self._wait = mock.patch.object(link, "_STOP_WAIT", 0.05)
         self._wait.start()
+        cache = tempfile.TemporaryDirectory(prefix="hxcp-test-")
+        self.addCleanup(cache.cleanup)
         self._prep = mock.patch.object(
-            link, "prepare_cache_dir", return_value=Path("/tmp/hxcp-test")
+            link, "prepare_cache_dir", return_value=Path(cache.name)
         )
         self._prep.start()
-        Path("/tmp/hxcp-test").mkdir(parents=True, exist_ok=True)
 
         def _instant(proc, log_path=None, offset=0):
             code = proc.poll()

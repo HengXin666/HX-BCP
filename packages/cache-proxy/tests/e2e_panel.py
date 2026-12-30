@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """真实浏览器 + 跨进程观测: 引擎跑在独立进程, 面板 API 读到真实计数。"""
-import json, os, shutil, subprocess, sys, time, urllib.request
+import json, os, shutil, subprocess, sys, time, urllib.request, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 from hxcp.launcher import launch
 
-CACHE = "/tmp/hxcp-panel-e2e"
+_TMP = tempfile.TemporaryDirectory(prefix="hxcp-panel-e2e-", ignore_cleanup_errors=True)
+CACHE = os.path.join(_TMP.name, "cache")
 PORT = 43520
 API = 28814
 BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
 shutil.rmtree(CACHE, ignore_errors=True)
-lc = launch(PORT, profile="/tmp/hxcp-panel-profile")
+lc = launch(PORT, profile=os.path.join(_TMP.name, "profile"))
 print("[panel] 环境", lc.endpoint)
 try:
     env = dict(os.environ, PY=os.path.join(BASE, "src"), CACHE=CACHE, EP=lc.endpoint)
