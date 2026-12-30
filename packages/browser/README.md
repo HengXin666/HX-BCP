@@ -41,7 +41,7 @@ hxb serve --host 127.0.0.1 --port 8325
 cd apps/console-web && pnpm install && pnpm build   # 在仓库根执行
 ```
 
-首次打开会要求粘贴本机人类令牌 (`cat ~/.bcp/human.token`), 换成 12 小时的 HttpOnly 会话 cookie, 机制见 `.agents/notes/implemented/feature/2026-11-01-console-on-8325.md`。
+首次打开会要求粘贴本机人类令牌 (`cat ~/.config/hx-bcp/human.token`), 换成 12 小时的 HttpOnly 会话 cookie, 机制见 `.agents/notes/implemented/feature/2026-11-01-console-on-8325.md`。
 
 > **已废弃**: `frontend/` 是沿用 local-browser 的旧管理台 (`localenv-shim.js` 映射 `window.localEnv`), 不再构建, 也不要再拷进 `src/hx_browser/web/`。它的 `vite.config.js` 一加载就报错退出。下面的截图是旧界面。
 

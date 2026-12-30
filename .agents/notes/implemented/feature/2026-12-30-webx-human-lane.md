@@ -4,11 +4,11 @@ Status: implemented
 
 ## Problem
 
-控制台经 HX-WebX (`/proxy/hx-browser/`) 打开时, 人已经用口令登录过 HX-WebX, 却还要再粘一次本机令牌或解锁码才能进人类通道. 维护者定的威胁模型: 能完全控制本机的进程本来就能读 `~/.bcp/` 伪造任何凭据, 不防它; 要防的是把人类凭据主动交给 Agent 通道 (接口, 配置, 日志, 带 Bearer / api key 的请求).
+控制台经 HX-WebX (`/proxy/hx-browser/`) 打开时, 人已经用口令登录过 HX-WebX, 却还要再粘一次本机令牌或解锁码才能进人类通道. 维护者定的威胁模型: 能完全控制本机的进程本来就能读 `~/.config/hx-bcp/` 伪造任何凭据, 不防它; 要防的是把人类凭据主动交给 Agent 通道 (接口, 配置, 日志, 带 Bearer / api key 的请求).
 
 ## Decision
 
-- `lane.HEADER_WEBX` = `x-bcp-webx-human`, 值等于本机 `~/.bcp/webx.secret` (0600) 即算人类, `audit.by = "webx"`; 比较用常量时间, 没有这个文件就永远不成立.
+- `lane.HEADER_WEBX` = `x-bcp-webx-human`, 值等于本机 `~/.config/hx-bcp/webx.secret` (0600) 即算人类, `audit.by = "webx"`; 比较用常量时间, 没有这个文件就永远不成立.
 - 密钥由 `bcp-lane webx-issue` 生成, 命令不回显密钥; 只有 HX-WebX 的凭据库 (`credentials.json`, 0600) 里有第二份.
 - HX-WebX 只对口令登录会话发起, 且不带 `Authorization` / `x-api-key` 的代理请求注入这个头, 其余请求一律剥掉客户端自带的同名头 (HX-WebX 侧见它的 `.agents/notes/implemented/feature/2026-12-30-session-only-header.md`).
 - 判定仍只在 `lane.decide`: 通道只由 `x-bcp-lane` 选, webx 头不能把请求切进人类通道; 带 `x-api-key` 仍先被钉在 Agent 通道 (403).
@@ -24,7 +24,7 @@ Status: implemented
 
 ## Consequences
 
-- 泄露或撤销: 删掉 `~/.bcp/webx.secret` 或重跑 `bcp-lane webx-issue` 即失效, 不影响 human.token 和现有会话.
+- 泄露或撤销: 删掉 `~/.config/hx-bcp/webx.secret` 或重跑 `bcp-lane webx-issue` 即失效, 不影响 human.token 和现有会话.
 - 本机未登录 HX-WebX 的回环访问拿不到这个头 (HX-WebX 分不出人和本机脚本), 仍会弹解锁.
 
 ## 验证

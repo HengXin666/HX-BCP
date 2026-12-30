@@ -153,7 +153,7 @@ HX-BCP 的控制台, React + TypeScript + @hx/ui. 两个页签: 浏览器 / 状�
 
 判据只在 `packages/lane/lane.py` 的 `decide`, 人类通道认两种证明, 任一即可:
 
-1. 请求头 `x-bcp-human-token` 等于本机令牌. 只有 vite dev 代理会注入 (Node 侧现读 `~/.bcp/human.token`, 可用 `BCP_HUMAN_TOKEN_FILE` 覆盖), 且只给本页面的请求: Origin 为 127.0.0.1:8940 / localhost:8940, 或无 Origin 且 `Sec-Fetch-Site: same-origin`.
+1. 请求头 `x-bcp-human-token` 等于本机令牌. 只有 vite dev 代理会注入 (Node 侧现读 `$XDG_CONFIG_HOME/hx-bcp/human.token`, 默认 `~/.config/hx-bcp/human.token`, 可用 `BCP_HUMAN_TOKEN_FILE` 覆盖), 且只给本页面的请求: Origin 为 127.0.0.1:8940 / localhost:8940, 或无 Origin 且 `Sec-Fetch-Site: same-origin`.
 2. 会话 cookie `bcp_human`, 且浏览器标记请求来自同源页面 (`Sec-Fetch-Site: same-origin`, 无该头时 Origin 等于 `http://<Host>`). 8325 托管的控制台走这条: 首次打开粘贴令牌, `POST /api/v1/lane/session` 校验后下发 HttpOnly, SameSite=Strict, Path=/api/v1, 12 小时的 cookie, 值是 `<时间戳>.<HMAC(令牌, 时间戳)>`, 不含令牌. `bcp-lane issue` 换令牌后旧会话全部失效.
 
 令牌不进打包产物, 也不存在浏览器里. 不带 cookie 的 curl, 或别的 localhost 端口页面 (同站不同源) 带着 cookie 发来的请求, 都回 401 human_token_required. 设计见 `.agents/notes/implemented/feature/2026-11-01-console-on-8325.md`.

@@ -14,12 +14,12 @@
 
 ```bash
 uv sync --extra api --extra proxy
-uv run hxcp --cache-dir ~/loli_data/hxcp/_shared proxy --port 8899
+uv run hxcp --cache-dir ~/.local/share/hx-bcp/hxcp/_shared proxy --port 8899
 # 每个浏览器一个入口, 各自的出口代理, 共用缓存:
-uv run hxcp --cache-dir ~/loli_data/hxcp/_shared proxy --port 8899 \
+uv run hxcp --cache-dir ~/.local/share/hx-bcp/hxcp/_shared proxy --port 8899 \
     --client envA=8901,http://user:pw@egress-a:3128 --client envB=8902,http://egress-b:3128 \
     --socks-port 0
-uv run python -m hxcp.api --cache-dir ~/loli_data/hxcp/_shared --port 8898   # 控制台 http://127.0.0.1:8898/
+uv run python -m hxcp.api --cache-dir ~/.local/share/hx-bcp/hxcp/_shared --port 8898   # 控制台 http://127.0.0.1:8898/
 ```
 
 浏览器侧只要把代理指向入口 (`--proxy-server=http://127.0.0.1:8901`, Firefox 网络设置, 系统代理, PAC 均可)。
@@ -90,7 +90,7 @@ uv run hxcp cache export-seed --out ./cache_seed   # 新环境冷启动即命中
 ### HTTP API
 
 ```bash
-uv run python -m hxcp.api --cache-dir ~/loli_data/hxcp --port 8898 --token TOKEN
+uv run python -m hxcp.api --port 8898 --token TOKEN
 # GET  /            -> 控制台 (总览 / 抓包 / 缓存 / 主机与 TLS / 接入)
 # GET  /access /clients /hosts /runtimes /rules /ca.crt /proxy.pac /flows.har
 # PUT  /rules   POST /rules/host {host, mode}   DELETE /entry?url=

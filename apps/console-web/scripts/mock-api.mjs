@@ -54,7 +54,7 @@ const state = {
 		{ at: now - 3 * 3600000, action: "env.stop", detail: { id: "env_a2" } },
 		{ at: now - 86400000, action: "env.delete", detail: { id: "env_t1" } },
 	],
-	extensions: [{ id: "ext1", name: "uBlock Origin", path: "~/.bcp/extensions/ublock", categories: ["广告"], platforms: ["chromium"], bind_env_ids: ["env_a1", "env_a2"], created_at: now - 7 * 86400000 }],
+	extensions: [{ id: "ext1", name: "uBlock Origin", path: "~/.local/share/hx-bcp/extensions/ublock", categories: ["广告"], platforms: ["chromium"], bind_env_ids: ["env_a1", "env_a2"], created_at: now - 7 * 86400000 }],
 	templates: [{ id: "tpl1", name: "美区住宅 Win11", description: "美东时区, 英文, 1920x1080", fingerprint: { os: "Windows", timezone: "America/New_York", language: "en-US,en" }, proxy_strategy: {}, extensions: ["ext1"], launch: { urls: ["https://www.amazon.com"] }, created_at: now - 5 * 86400000 }],
 	seq: 1,
 };
@@ -243,10 +243,10 @@ async function api(method, path, body, q) {
 	if (path === "/consistency/devices") return ok(REAL);
 	if (path === "/kernels") return ok({ kernels: [{ id: "cloak", label: "CloakBrowser 146", family: "blink", path: "/opt/cloak/chrome", available: true, default: true, envs: 7, features: { cdp: true, live_view: true, cookies: true, sandbox: true, proxy: true } }, { id: "camoufox", label: "Camoufox 135", family: "gecko", path: "", available: false, source: "missing", envs: 0 }], default: "cloak", inherit: { envs: 0, blink: "", gecko: "" } });
 	if (path === "/trash") return ok({ list: state.trash });
-	if (path === "/orphans") return ok({ count: 1, orphans: [{ pid: 51234, debug_port: 9333, env_id: "env_c1", cmdline: "chromium --remote-debugging-port=9333 --user-data-dir=~/.bcp/profiles/env_c1" }] });
+	if (path === "/orphans") return ok({ count: 1, orphans: [{ pid: 51234, debug_port: 9333, env_id: "env_c1", cmdline: "chromium --remote-debugging-port=9333 --user-data-dir=~/.local/share/hx-bcp/profiles/env_c1" }] });
 	if (path === "/logs") return ok({ list: state.logs.slice(0, Number(q.get("limit") ?? 100)) });
 	if (path === "/settings" && method === "PUT") { if (body && "human_loopback" in body) state.humanLoopback = !!body.human_loopback; return ok({ human_loopback: state.humanLoopback }); }
-	if (path === "/settings") return ok({ human_loopback: state.humanLoopback, data_dir: "~/.bcp", api_port: 8325, cdp_base_port: 9300, api_key: state.apiKey, default_headless: false, auto_cleanup: true, kernel_paths: { blink: "", gecko: "", webkit: "" } });
+	if (path === "/settings") return ok({ human_loopback: state.humanLoopback, data_dir: "~/.local/share/hx-bcp", api_port: 8325, cdp_base_port: 9300, api_key: state.apiKey, default_headless: false, auto_cleanup: true, kernel_paths: { blink: "", gecko: "", webkit: "" } });
 	if (path === "/extensions" && method === "GET") return ok({ list: state.extensions });
 	if (path === "/templates" && method === "GET") return ok({ list: state.templates });
 	if (path === "/connect") {
