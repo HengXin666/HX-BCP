@@ -18,7 +18,7 @@ export function PageActions(props: {
 	const { folder } = props;
 	return (
 		<span className="flex items-center gap-2">
-			<Button size="sm" variant="primary" onClick={props.onCreate} aria-label="新建浏览器" title="新建浏览器">
+			<Button size="sm" variant="primary" onClick={props.onCreate} aria-label="新建浏览器" title="新建浏览器  N" data-testid="env-create">
 				<Plus className="size-4" />
 				<span className="hidden sm:inline">新建浏览器</span>
 			</Button>

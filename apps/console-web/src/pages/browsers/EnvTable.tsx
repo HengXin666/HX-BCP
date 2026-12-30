@@ -6,7 +6,7 @@ import type { EnvQuery, SortKey } from "../../lib/env-query";
 import type { Seg } from "../../lib/chain";
 import { ChainStrip } from "./ChainStrip";
 import { KernelChip } from "./KernelBits";
-import { ActionCell, NameCell, StatusCell, TagsCell, selectable, whenShort, whereLabel, type EnvAction } from "./EnvCells";
+import { ActionCell, ExitCell, NameCell, StatusCell, TagsCell, selectable, whenShort, whereLabel, type EnvAction } from "./EnvCells";
 
 export { selectable, type EnvAction } from "./EnvCells";
 
@@ -24,9 +24,10 @@ const TH = "sticky top-0 z-10 h-10 py-0 bg-card t-micro text-muted-foreground " 
 export const TABLE_CLASS = "env-table";
 // 类名写全, 不拼接: Tailwind 只扫描源码里完整出现的类名
 const CHAIN_COL = CELL + " hidden @min-[40rem]:table-cell";
-const WHERE_COL = CELL + " hidden @min-[46rem]:table-cell";
+const WHERE_COL = CELL + " hidden @min-[62rem]:table-cell";
+const EXIT_COL = CELL + " hidden @min-[46rem]:table-cell";
 const LAST_COL = CELL + " hidden @min-[52rem]:table-cell";
-const TAGS_COL = CELL + " hidden @min-[58rem]:table-cell";
+const TAGS_COL = CELL + " hidden @min-[72rem]:table-cell";
 
 const stop = (e: SyntheticEvent): void => e.stopPropagation();
 
@@ -81,7 +82,7 @@ export function EnvTable(props: {
 					<Stop><Checkbox checked={props.selected.has(e.id)} onCheckedChange={(v) => props.onSelect([e.id], v === true)} aria-label={"选择 " + e.name} /></Stop>
 				) : null,
 		},
-		{ key: "name", headerClassName: "w-full max-w-0", cellClassName: CELL + " w-full max-w-0", header: <SortHeader label="名称" col="name" query={props.query} onSort={props.onSort} />, render: (e) => <NameCell env={e} /> },
+		{ key: "name", headerClassName: "min-w-[9rem]", cellClassName: CELL + " min-w-[9rem] max-w-[16rem]", header: <SortHeader label="名称" col="name" query={props.query} onSort={props.onSort} />, render: (e) => <NameCell env={e} /> },
 		{ key: "status", cellClassName: CELL, header: "状态", render: (e) => <StatusCell env={e} /> },
 		{ key: "kernel", width: "5.5rem", cellClassName: CELL, header: <span title="具体内核 (族色: 天蓝 Chromium 系, 橙 Firefox 系; 虚线框 = 旧环境继承设置路径)">内核</span>, render: (e) => <KernelChip env={e} /> },
 		{
@@ -92,6 +93,7 @@ export function EnvTable(props: {
 			cellClassName: CHAIN_COL + " py-0",
 			render: (e) => <Stop><ChainStrip segs={props.chainOf(e)} label={e.name} onOpen={() => props.onOpen(e)} /></Stop>,
 		},
+		{ key: "exit", header: <span title="上次探测到的出口国家与 IP">出口</span>, headerClassName: EXIT_COL, cellClassName: EXIT_COL + " max-w-[9rem]", render: (e) => <ExitCell env={e} /> },
 		{
 			key: "where",
 			header: "位置",

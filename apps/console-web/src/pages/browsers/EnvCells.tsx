@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Bot, Check, Cpu, Ellipsis, FolderInput, Lock, PanelRightOpen, Pencil, Play, RefreshCw, ShieldAlert, SlidersHorizontal, Square, Tags, Trash2, X } from "lucide-react";
+import { Bot, Check, Cpu, Ellipsis, FolderInput, Lock, Network, PanelRightOpen, Pencil, Play, RefreshCw, ShieldAlert, SlidersHorizontal, Square, Tags, Trash2 } from "lucide-react";
 import {
 	Badge,
 	Button,
@@ -16,7 +16,7 @@ import { LEAK_TEXT } from "../../lib/fp-form";
 import { isRunning } from "../../lib/env-query";
 import { usePending } from "./useEnvActions";
 
-export type EnvAction = "start" | "stop" | "edit" | "rename" | "move" | "tags" | "kernel" | "delete" | "detail";
+export type EnvAction = "start" | "stop" | "edit" | "rename" | "move" | "tags" | "kernel" | "proxy" | "delete" | "detail";
 
 const MAX_TAGS = 2;
 const HIT = "size-7";
@@ -90,11 +90,26 @@ function LeakIcon({ env }: { env: Env }): JSX.Element | null {
  * 待重启 = 描边 badge + 刷新图标; 已停止 = 空心点 + 灰字 (不用 badge).
  */
 export function StatusCell({ env }: { env: Env }): JSX.Element {
+	const p = usePending(env.id);
+	if (p?.phase === "busy" && (p.op === "start" || p.op === "stop" || p.op === "restart")) {
+		const text = p.op === "stop" ? "停止中" : p.op === "restart" ? "重启中" : "启动中";
+		return (
+			<span data-status-badge={p.op === "stop" ? "stopping" : "starting"} data-testid={"env-status-" + env.id} className="flex items-center gap-2 animate-in fade-in-0 duration-200" aria-live="polite">
+				<Badge variant="info" dot="info" live>{text}</Badge>
+			</span>
+		);
+	}
+	if (p?.phase === "fail" && (p.op === "start" || p.op === "stop")) {
+		return (
+			<span data-status-badge="error" data-testid={"env-status-" + env.id} className="flex items-center gap-2 animate-in fade-in-0 duration-200" title={p.error} role="status">
+				<Badge variant="destructive">{(p.op === "start" ? "启动" : "停止") + "失败"}</Badge>
+			</span>
+		);
+	}
 	if (env.in_use) {
 		return (
-			<span data-status-badge="busy" className="flex items-center gap-2 animate-in fade-in-0 duration-200" title={"api 或 mcp 自 " + when(env.in_use_since) + " 起占用"}>
-				<StateDot tone="busy" label="API 占用" live />
-				<Badge variant="warning"><Bot className="size-3" />API 占用</Badge>
+			<span data-status-badge="busy" data-testid={"env-status-" + env.id} className="flex items-center gap-2 animate-in fade-in-0 duration-200" title={"api 或 mcp 自 " + when(env.in_use_since) + " 起占用"}>
+				<Badge variant="warning" live><Bot className="size-3" />API 占用</Badge>
 				<DnsLeakBadge env={env} />
 				<LeakIcon env={env} />
 			</span>
@@ -104,9 +119,8 @@ export function StatusCell({ env }: { env: Env }): JSX.Element {
 	const restart = env.pending_restart ? <span title="待重启" aria-label="待重启"><RefreshCw className="size-4 text-warning" /></span> : null;
 	if (isRunning(env)) {
 		return (
-			<span data-status-badge="running" className="flex items-center gap-2 animate-in fade-in-0 duration-200">
-				<StateDot tone="ok" label="运行中" live />
-				<Badge variant="success">运行中</Badge>
+			<span data-status-badge="running" data-testid={"env-status-" + env.id} className="flex items-center gap-2 animate-in fade-in-0 duration-200">
+				<Badge variant="success" live>运行中</Badge>
 				<DnsLeakBadge env={env} />
 				<LeakIcon env={env} />
 				{restart}
@@ -114,11 +128,24 @@ export function StatusCell({ env }: { env: Env }): JSX.Element {
 		);
 	}
 	return (
-		<span data-status-badge="idle" className="flex items-center gap-2 t-aux text-muted-foreground animate-in fade-in-0 duration-200">
+		<span data-status-badge="idle" data-testid={"env-status-" + env.id} className="flex items-center gap-2 t-aux text-muted-foreground animate-in fade-in-0 duration-200">
 			<StateDot tone="idle" label="未运行" />
 			<span title={env.last_open_at ? "上次打开 " + when(env.last_open_at) : "创建于 " + when(env.created_at) + ", 从未打开"}>{env.last_open_at ? "已停止" : "未启动"}</span>
 			<LeakIcon env={env} />
 			{restart}
+		</span>
+	);
+}
+
+/** 出口格: 上次按该环境代理探测到的国家与 IP (P 层或外部代理的出口); 直连写本机, 没测过写未探测. */
+export function ExitCell({ env }: { env: Env }): JSX.Element {
+	const r = env.last_region;
+	if (!env.proxy?.host) return <span className="t-aux text-muted-foreground" data-testid={"env-exit-" + env.id}>本机直连</span>;
+	if (!r?.country) return <span className="t-aux text-muted-foreground" data-testid={"env-exit-" + env.id} title={proxyLabel(env)}>未探测</span>;
+	return (
+		<span className="flex min-w-0 items-center gap-1 t-aux" data-testid={"env-exit-" + env.id} title={[proxyLabel(env), r.ip, r.timezone].filter(Boolean).join("\n")}>
+			<Badge variant="outline" className="px-1 font-mono">{r.country}</Badge>
+			<span className="truncate font-mono text-muted-foreground">{r.ip}</span>
 		</span>
 	);
 }
@@ -134,7 +161,7 @@ export function TagsCell({ tags }: { tags: string[] }): JSX.Element {
 }
 
 /** 一个 32x32 命中区的图标按钮, 文字进 aria-label 与 title. */
-function IconAction(props: { label: string; onClick: () => void; children: JSX.Element; danger?: boolean; disabled?: boolean }): JSX.Element {
+function IconAction(props: { label: string; onClick: () => void; children: JSX.Element; danger?: boolean; disabled?: boolean; testId?: string }): JSX.Element {
 	return (
 		<Button
 			disabled={props.disabled}
@@ -143,6 +170,7 @@ function IconAction(props: { label: string; onClick: () => void; children: JSX.E
 			className={HIT + (props.danger ? " text-destructive" : "")}
 			aria-label={props.label}
 			title={props.label}
+			data-testid={props.testId}
 			onClick={props.onClick}
 		>
 			{props.children}
@@ -155,7 +183,7 @@ export function ActionCell({ env, onAction }: { env: Env; onAction: (a: EnvActio
 	if (!selectable(env)) {
 		return (
 			<span className="inline-flex items-center justify-end gap-1 t-aux text-muted-foreground" title="API 组由 api 或 mcp 管理">
-				<IconAction label="详情" onClick={() => onAction("detail", env)}>
+				<IconAction label="详情" onClick={() => onAction("detail", env)} testId={"env-detail-" + env.id}>
 					<PanelRightOpen className="size-4" />
 				</IconAction>
 				<Lock className="size-4" />只读
@@ -165,30 +193,31 @@ export function ActionCell({ env, onAction }: { env: Env; onAction: (a: EnvActio
 	const on = isRunning(env);
 	const p = usePending(env.id);
 	const busy = p?.phase === "busy";
-	// 启停按钮: 请求中转圈 (data-loading, 选择器 [data-action-state=busy] svg.animate-spin), 成功短暂对勾, 失败短暂叉
-	const icon = busy ? <Spinner className="size-4" data-loading="" /> : p?.phase === "done" ? <Check className="size-4 text-success animate-in zoom-in-50 fade-in-0 duration-200" /> : p?.phase === "fail" ? <X className="size-4 text-destructive" /> : on ? <Square className="size-4" /> : <Play className="size-4" />;
+	// 启停按钮: 请求中转圈 (data-loading), 成功短暂对勾; 失败原因写在状态格, 按钮回到可重试
+	const icon = busy ? <Spinner className="size-4" data-loading="" /> : p?.phase === "done" ? <Check className="size-4 text-success animate-in zoom-in-50 fade-in-0 duration-200" /> : on ? <Square className="size-4" /> : <Play className="size-4" />;
 	return (
 		<span className="inline-flex items-center justify-end gap-1" data-action-state={p?.phase ?? "idle"}>
-			<IconAction label={busy ? (p?.op === "stop" ? "停止中" : p?.op === "delete" ? "删除中" : "启动中") : on ? "停止" : "启动"} disabled={busy} onClick={() => onAction(on ? "stop" : "start", env)}>
+			<IconAction label={busy ? (p?.op === "stop" ? "停止中" : p?.op === "delete" ? "删除中" : "启动中") : on ? "停止" : "启动"} disabled={busy} onClick={() => onAction(on ? "stop" : "start", env)} testId={"env-toggle-" + env.id}>
 				{icon}
 			</IconAction>
-			<IconAction label="详情" onClick={() => onAction("detail", env)}>
+			<IconAction label="详情" onClick={() => onAction("detail", env)} testId={"env-detail-" + env.id}>
 				<PanelRightOpen className="size-4" />
 			</IconAction>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<Button variant="ghost" size="icon-sm" className={HIT} aria-label="更多操作" title="更多操作">
+					<Button variant="ghost" size="icon-sm" className={HIT} aria-label="更多操作" title="更多操作" data-testid={"env-more-" + env.id}>
 						<Ellipsis className="size-4" />
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end">
-					<DropdownMenuItem onSelect={() => onAction("edit", env)}><SlidersHorizontal className="size-4" />编辑配置</DropdownMenuItem>
-					<DropdownMenuItem onSelect={() => onAction("rename", env)}><Pencil className="size-4" />改名</DropdownMenuItem>
-					<DropdownMenuItem onSelect={() => onAction("move", env)}><FolderInput className="size-4" />移动到文件夹</DropdownMenuItem>
-					<DropdownMenuItem onSelect={() => onAction("tags", env)}><Tags className="size-4" />编辑标签</DropdownMenuItem>
-					<DropdownMenuItem onSelect={() => onAction("kernel", env)}><Cpu className="size-4" />切换内核</DropdownMenuItem>
+					<DropdownMenuItem onSelect={() => onAction("proxy", env)} data-testid={"env-proxy-" + env.id}><Network className="size-4" />换代理</DropdownMenuItem>
+					<DropdownMenuItem onSelect={() => onAction("edit", env)} data-testid={"env-edit-" + env.id}><SlidersHorizontal className="size-4" />编辑配置与指纹</DropdownMenuItem>
+					<DropdownMenuItem onSelect={() => onAction("rename", env)} data-testid={"env-rename-" + env.id}><Pencil className="size-4" />改名</DropdownMenuItem>
+					<DropdownMenuItem onSelect={() => onAction("move", env)} data-testid={"env-move-" + env.id}><FolderInput className="size-4" />移动到文件夹</DropdownMenuItem>
+					<DropdownMenuItem onSelect={() => onAction("tags", env)} data-testid={"env-tags-" + env.id}><Tags className="size-4" />编辑标签</DropdownMenuItem>
+					<DropdownMenuItem onSelect={() => onAction("kernel", env)} data-testid={"env-kernel-" + env.id}><Cpu className="size-4" />切换内核</DropdownMenuItem>
 					<DropdownMenuSeparator />
-					<DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => onAction("delete", env)}><Trash2 className="size-4" />删除</DropdownMenuItem>
+					<DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => onAction("delete", env)} data-testid={"env-delete-" + env.id}><Trash2 className="size-4" />删除</DropdownMenuItem>
 				</DropdownMenuContent>
 			</DropdownMenu>
 		</span>

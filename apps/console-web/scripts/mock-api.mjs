@@ -112,6 +112,13 @@ function egressOf(e) {
 }
 
 const ok = (data) => ({ code: 0, msg: "success", data });
+
+// 请求体里的 {proxy: {link}} 按 8325 的 parse_link 简化解析
+function proxyOf(p) {
+	if (!p?.link) return p ?? null;
+	const m = /^(\w+):\/\/(?:([^:@]*)(?::([^@]*))?@)?([^:/]+):(\d+)/.exec(p.link);
+	return m ? { type: m[1], host: m[4], port: Number(m[5]), username: m[2] ?? "", has_password: !!m[3] } : null;
+}
 const find = (id) => state.envs.find((e) => e.id === id);
 
 // 与 8325 一样: start / stop 请求等进程起来或退出后才返回
@@ -121,7 +128,7 @@ async function transition(e, to) {
 		e.runtime ??= run(9320 + state.seq++);
 		e.last_open_at = Date.now();
 		e.pending_restart = false;
-		if (e.proxy) e.last_region ??= { ip: "203.0.113.50", country: "US", timezone: "America/Chicago" };
+		if (e.proxy) e.last_region ??= { ip: "203.0.113.50", country: "US", timezone: "America/New_York" };
 	} else e.runtime = null;
 }
 
@@ -133,7 +140,7 @@ async function api(method, path, body, q) {
 	if (path === "/environments" && method === "GET") return ok({ list: state.envs, total: state.envs.length, page: 1, page_size: 1000 });
 	if (path === "/environments" && method === "POST") {
 		const id = "env_n" + state.seq++;
-		const e = env(id, body.name || "未命名", { folder: body.folder ?? "", proxy: body.proxy ?? null, tags: body.tags ?? [], fp: body.fingerprint ?? {} });
+		const e = env(id, body.name || "未命名", { folder: body.folder ?? "", proxy: proxyOf(body.proxy), tags: body.tags ?? [], fp: body.fingerprint ?? {} });
 		state.envs.unshift(e);
 		log("env.create", { id, name: e.name });
 		return ok({ id });
@@ -156,6 +163,13 @@ async function api(method, path, body, q) {
 	if ((r = m(/^\/environments\/([^/]+)\/(start|stop|restart)$/))) {
 		const e = find(r[1]);
 		if (!e) return [404, { code: "not_found", msg: "环境不存在" }];
+		if (r[2] === "start" && e.proxy && !(e.leak_ack ?? []).includes("region_mismatch")) {
+			const bad = check(e, { egress: egressOf(e) }).issues.find((i) => i.rule === "timezone.egress");
+			if (bad) {
+				await new Promise((res) => setTimeout(res, 600));
+				return { code: -1, msg: "指纹与代理出口不自洽, 已拒绝启动: " + bad.message + ". 一键对齐: POST /api/v1/environments/" + e.id + '/consistency/fix {"apply": true}, 或把语言与时区设为跟随出口 IP; 确认要这样启动请在 leak_ack 里带上 region_mismatch' };
+			}
+		}
 		await transition(e, r[2] === "stop" ? "stop" : "start");
 		log("env." + r[2], { id: e.id });
 		return ok({ id: e.id });
@@ -174,7 +188,8 @@ async function api(method, path, body, q) {
 		const e = find(r[1]);
 		if (!e) return [404, { code: "not_found", msg: "环境不存在" }];
 		if (method === "PUT") {
-			for (const [k, v] of Object.entries(body)) e[k] = k === "fingerprint" ? { ...e.fingerprint, ...v } : v;
+			for (const [k, v] of Object.entries(body)) e[k] = k === "fingerprint" ? { ...e.fingerprint, ...v } : k === "proxy" ? (v.type === "no_proxy" ? null : proxyOf(v)) : v;
+			if (body.proxy) delete e.last_region;
 			if (e.runtime?.pid) e.pending_restart = true;
 			log("env.update", { id: e.id, keys: Object.keys(body) });
 		}

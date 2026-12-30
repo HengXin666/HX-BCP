@@ -25,6 +25,8 @@ import { selectable, type EnvAction } from "./EnvTable";
 import { EnvToolbar } from "./EnvToolbar";
 import { FolderRail } from "./FolderRail";
 import { FpDialog } from "./FpDialog";
+import { ProxySwapDialog } from "./ProxySwapDialog";
+import { RegionGateDialog } from "./RegionGateDialog";
 import { ImportDialog, type ImportKind } from "./ImportDialog";
 import { PageActions } from "./PageActions";
 import { PageSkeleton } from "./PageSkeleton";
@@ -62,7 +64,9 @@ function PulseBar(props: { items: Pulse[]; onPick: (p: Partial<EnvQuery>, active
 }
 
 export function BrowsersPage(props: { params: URLSearchParams; onParams: (q: Record<string, string>) => void }): JSX.Element {
-	const envs = usePoll(listEnvs);
+	// 有启动中 / 停止中的行时 1 秒一拉, 状态变化及时出现; 平时 5 秒
+	const [fast, setFast] = useState(false);
+	const envs = usePoll(listEnvs, fast ? 1000 : 5000);
 	const folders = usePoll(listFolders);
 	const kernelList = usePoll(listKernels, 30000);
 	const paths = usePoll(kernelPaths, 30000);
@@ -150,6 +154,8 @@ export function BrowsersPage(props: { params: URLSearchParams; onParams: (q: Rec
 
 	const reload = (): void => (envs.reload(), folders.reload());
 	const act = useEnvActions({ byId, picked, setPicked, kernels, reload, pickNode });
+	const transitioning = Object.values(act.pending).some((p) => p.phase === "busy");
+	useEffect(() => setFast(transitioning), [transitioning]);
 	const { busy, dialog, setDialog } = act;
 	const onAction = (a: EnvAction, e: Env): void => (a === "detail" ? openDetail(e.id) : void act.onAction(a, e));
 
@@ -250,6 +256,8 @@ export function BrowsersPage(props: { params: URLSearchParams; onParams: (q: Rec
 			<ChainSheet env={chainEnv} onClose={() => setChainId("")} checks={checks} />
 			<EnvDialog state={dialog} folders={humanFolders} kernels={kernels} busy={busy} onClose={() => setDialog(null)} onSubmit={(s, v) => void act.onSubmit(s, v)} />
 			<ImportDialog kind={importKind} onClose={() => setImportKind(null)} onDone={reload} />
+			<RegionGateDialog gate={act.gate} busy={busy} onClose={() => act.setGate(null)} onAlign={() => void act.resolveGate("align")} onForce={() => void act.resolveGate("force")} />
+			<ProxySwapDialog target={act.proxyFor} busy={busy} onClose={() => act.setProxyFor(null)} onApply={(ids, link) => void act.applyProxy(ids, link)} />
 			<FpDialog target={act.fp} folders={humanFolders} kernels={kernels} busy={busy} onClose={() => act.setFp(null)} onSubmit={(t, b) => void act.onFpSubmit(t, b)} />
 		</div>
 		</PendingContext.Provider>

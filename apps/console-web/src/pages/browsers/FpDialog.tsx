@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useState, type JSX } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, Save } from "lucide-react";
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Spinner, Tabs, TabsContent, TabsList, TabsTrigger } from "../../ui";
 import type { Env } from "../../lib/api";
 import { BLANK_FORM, bodyOf, formOf, problems, type FpForm } from "../../lib/fp-form";
-import { defaultKernel, envFamily, type Kernel } from "../../lib/kernels";
+import { defaultKernel, envFamily, kernelPatch, type Kernel } from "../../lib/kernels";
+import type { Egress } from "../../lib/consistency";
+import type { ExitCheck } from "../../lib/api-write";
+import { ConsistencyPanel } from "./ConsistencyPanel";
+import { proxyLabel } from "./EnvCells";
 import { AdvancedSection, BasicSection, DeviceSection, FingerprintSection, LeakConfirm } from "./FpSections";
 
 /** 新建 (env 为空, 带初始文件夹) 或编辑一个人类组浏览器. */
@@ -16,10 +20,17 @@ const STEPS = [
 	{ id: "adv", label: "高级" },
 ] as const;
 
+/** 代理检测结果或环境上次的出口 -> 自洽引擎的 egress. */
+function egressOf(r: ExitCheck | null, env: Env | null): Egress | null {
+	if (r?.ok && r.country) return { ip: r.ip, country: r.country };
+	if (env?.last_region?.country) return { ip: env.last_region.ip, country: env.last_region.country, timezone: env.last_region.timezone };
+	return null;
+}
+
 /**
- * 新建与编辑共用的四节对话框 (Tabs): 基础, 内核与设备, 指纹, 高级. 每节都能直接点确定, 不填的字段交给后端默认.
- * 四节都挂在 DOM 里 (forceMount, 非当前节隐藏), 切节不丢输入. 底部: 取消, 上一步, 下一步, 确定; 没有右上角 Close.
- * 提交交给调用方 (onSubmit 收到请求体), 调用方负责请求, 报错与关闭.
+ * 新建与编辑共用的对话框: 四节 (基础, 内核与设备, 指纹, 高级) 随时可切, 任何一节都能直接创建, 不填的字段交给后端默认.
+ * 只填名称 (甚至不填) 就能建; 代理粘贴即校验, 可当场检测出口. 下方常驻自洽面板, 编辑时实时提示矛盾并给一键修正与一键随机.
+ * 四节都挂在 DOM 里 (forceMount), 切节不丢输入; Ctrl+Enter 提交. 提交交给调用方 (onSubmit 收到请求体).
  */
 export function FpDialog(props: {
 	target: FpTarget;
@@ -34,9 +45,13 @@ export function FpDialog(props: {
 	const fresh = (): FpForm => before ?? { ...BLANK_FORM, folder: target?.mode === "create" ? target.folder : "", kernel: defaultKernel(props.kernels) };
 	const [form, setForm] = useState<FpForm>(fresh);
 	const [step, setStep] = useState(0);
+	const [exit, setExit] = useState<ExitCheck | null>(null);
 	// 只在打开或换目标时重置; 内核列表会轮询, 不能因此冲掉输入
 	// eslint-disable-next-line react-hooks/exhaustive-deps
-	useEffect(() => (setForm(fresh()), setStep(0)), [target]);
+	useEffect(() => (setForm(fresh()), setStep(0), setExit(null)), [target]);
+	const env = target?.mode === "edit" ? target.env : null;
+	const egress = egressOf(exit, env);
+	const kernel = kernelPatch(props.kernels.find((k) => k.id === form.kernel));
 
 	const set = (patch: Partial<FpForm>): void => setForm((f) => ({ ...f, ...patch }));
 	const issues = problems(form, before);
@@ -49,20 +64,28 @@ export function FpDialog(props: {
 
 	return (
 		<Dialog open={target !== null} onOpenChange={(open) => (open ? undefined : props.onClose())}>
-			<DialogContent showCloseButton={false} className="sm:max-w-2xl" data-fp-dialog="">
+			<DialogContent
+				showCloseButton={false}
+				className="sm:max-w-3xl"
+				data-fp-dialog=""
+				data-testid="fp-dialog"
+				onKeyDown={(e) => {
+					if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && canSubmit && target) props.onSubmit(target, body);
+				}}
+			>
 				<DialogHeader>
 					<DialogTitle>{title}</DialogTitle>
-					<DialogDescription>标了 留空=自动 的字段可以不填, 后端按内核与出口 IP 补齐. 只作用于人类组.</DialogDescription>
+					<DialogDescription>{target?.mode === "edit" ? "只发改过的字段; 在跑的浏览器下次启动生效." : "只填名称就能创建, 其余留空由后端按内核与出口补齐. 填了代理点 检测出口, 时区语言会对着出口校验."}</DialogDescription>
 				</DialogHeader>
 				<Tabs value={STEPS[step].id} onValueChange={(v) => setStep(STEPS.findIndex((s) => s.id === v))}>
 					<TabsList>
 						{STEPS.map((s, i) => (
-							<TabsTrigger key={s.id} value={s.id}>{i + 1 + " " + s.label}</TabsTrigger>
+							<TabsTrigger key={s.id} value={s.id} data-testid={"fp-tab-" + s.id}>{i + 1 + " " + s.label}</TabsTrigger>
 						))}
 					</TabsList>
-					<div className="mt-3 max-h-[58dvh] overflow-y-auto pr-1">
+					<div className="mt-3 max-h-[46dvh] overflow-y-auto pr-1">
 						<TabsContent forceMount value="basic" className="data-[state=inactive]:hidden data-[state=active]:animate-in data-[state=active]:fade-in-0 duration-150">
-							<BasicSection form={form} set={set} folders={props.folders} />
+							<BasicSection form={form} set={set} folders={props.folders} onExit={setExit} keep={env?.proxy?.host ? proxyLabel(env) : undefined} />
 						</TabsContent>
 						<TabsContent forceMount value="device" className="data-[state=inactive]:hidden data-[state=active]:animate-in data-[state=active]:fade-in-0 duration-150">
 							<DeviceSection form={form} set={set} kernels={props.kernels} lockFamily={lockFamily} />
@@ -75,16 +98,16 @@ export function FpDialog(props: {
 						</TabsContent>
 					</div>
 				</Tabs>
+				<ConsistencyPanel form={form} set={set} kernel={kernel} egress={egress} />
 				<LeakConfirm form={form} set={set} before={before} />
 				{issues.length ? <p className="t-aux text-destructive" role="alert">{issues.join("; ")}</p> : null}
 				<DialogFooter className="flex-row items-center sm:justify-between">
-					<Button variant="ghost" onClick={props.onClose}>取消</Button>
+					<span className="t-aux text-muted-foreground">{empty ? "还没有改动" : "Ctrl+Enter 提交"}</span>
 					<span className="flex gap-2">
-						<Button variant="outline" disabled={step === 0} onClick={() => setStep((s) => s - 1)}><ChevronLeft className="size-4" />上一步</Button>
-						<Button variant="outline" disabled={step === STEPS.length - 1} onClick={() => setStep((s) => s + 1)}>下一步<ChevronRight className="size-4" /></Button>
-						<Button variant="primary" disabled={!canSubmit} onClick={() => (target ? props.onSubmit(target, body) : undefined)} data-fp-submit="">
-							{props.busy ? <Spinner className="size-4" /> : null}
-							{target?.mode === "edit" ? "保存" : "确定"}
+						<Button variant="ghost" onClick={props.onClose} data-testid="fp-cancel">取消</Button>
+						<Button variant="primary" disabled={!canSubmit} onClick={() => (target ? props.onSubmit(target, body) : undefined)} data-fp-submit="" data-testid="fp-submit">
+							{props.busy ? <Spinner className="size-4" /> : target?.mode === "edit" ? <Save className="size-4" /> : <Plus className="size-4" />}
+							{target?.mode === "edit" ? "保存" : "创建"}
 						</Button>
 					</span>
 				</DialogFooter>

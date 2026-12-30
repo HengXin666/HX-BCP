@@ -3,6 +3,8 @@ import { Badge, InputField, SelectField, Switch, Textarea } from "../../ui";
 import { AUTO, LEAK_TEXT, PRESETS, dangers, type FpForm } from "../../lib/fp-form";
 import type { Family, Kernel } from "../../lib/kernels";
 import { KernelPicker } from "./KernelBits";
+import { ProxyField } from "./ProxyField";
+import type { ExitCheck } from "../../lib/api-write";
 
 export type SectionProps = { form: FpForm; set: (patch: Partial<FpForm>) => void };
 type LeakProps = SectionProps & { before: FpForm | null };
@@ -58,11 +60,11 @@ function Toggle(props: { label: string; hint: string; checked: boolean; onChange
 
 const GRID = "grid grid-cols-2 gap-x-3 gap-y-3";
 
-export function BasicSection({ form, set, folders }: SectionProps & { folders: string[] }): JSX.Element {
+export function BasicSection({ form, set, folders, onExit, keep }: SectionProps & { folders: string[]; onExit: (r: ExitCheck | null) => void; keep?: string }): JSX.Element {
 	return (
 		<div className={GRID}>
 			<F label="名称" auto="Env-N">
-				<InputField value={form.name} onChange={(name) => set({ name })} autoFocus aria-label="名称" placeholder="例如 github-reg-12" />
+				<InputField value={form.name} onChange={(name) => set({ name })} autoFocus aria-label="名称" placeholder="例如 github-reg-12" data-testid="fp-name" />
 			</F>
 			<F label="平台 (操作系统)" auto={AUTO.os}>
 				<Choice value={form.os} onChange={(os) => set({ os })} auto={"自动 (" + AUTO.os + ")"} options={[["Windows", "Windows"], ["macOS", "macOS"], ["Linux", "Linux"]]} />
@@ -73,9 +75,10 @@ export function BasicSection({ form, set, folders }: SectionProps & { folders: s
 			<F label="标签" auto="" hint="逗号或空格分隔">
 				<InputField value={form.tags} onChange={(tags) => set({ tags })} aria-label="标签" placeholder="reg, us" />
 			</F>
-			<F label="代理" auto="直连" hint="http, https 或 socks5 链接" wide>
-				<InputField value={form.proxyLink} onChange={(proxyLink) => set({ proxyLink })} aria-label="代理" placeholder="socks5://user:pass@host:port" />
-			</F>
+			<div className="col-span-2 flex min-w-0 flex-col gap-1 t-aux">
+				<span className="text-foreground">代理 (出口)</span>
+				<ProxyField value={form.proxyLink} onChange={(proxyLink) => set({ proxyLink })} onExit={onExit} idPrefix="fp-proxy" keep={keep} />
+			</div>
 			<F label="备注" auto="" wide>
 				<Textarea value={form.notes} onChange={(e) => set({ notes: e.target.value })} rows={2} aria-label="备注" />
 			</F>
@@ -161,6 +164,12 @@ export function AdvancedSection({ form, set, before }: LeakProps): JSX.Element {
 		<div className={GRID}>
 			<F label="隔离" auto={before ? undefined : "沙箱"} hint="沙箱里只有经代理这一条出网路径; 本机缺 bwrap 或 Xephyr 时后端自动退回进程隔离并标出原因" wide>
 				<Choice value={form.isolation} onChange={(isolation) => set({ isolation, leak_ok: false })} auto={before ? "沙箱" : "自动 (能开就开沙箱)"} options={[["sandbox", "沙箱 (bwrap)"], ["process", "直连宿主回环 (危险)"]]} />
+			</F>
+			<F label="窗口系统" auto="auto" hint="auto 有 X 时走 X11; Wayland 会话下选 wayland 可直接用显卡, 不再经嵌套窗口">
+				<Choice value={form.window_system} onChange={(window_system) => set({ window_system })} auto="自动 (auto)" options={[["x11", "X11"], ["wayland", "Wayland 原生"]]} />
+			</F>
+			<F label="沙箱里的 X11 显示" auto="嵌套" hint="嵌套 (Xephyr) 隔离最严但拿不到显卡, 全程软件渲染, CPU 高且掉帧; 共享 直接用桌面 X, 快但隔离弱">
+				<Choice value={form.sandbox_x11} onChange={(sandbox_x11) => set({ sandbox_x11 })} auto="嵌套 (慢, 软件渲染)" options={[["shared", "共享桌面 X (快, 用显卡)"]]} />
 			</F>
 			<F label="启动 URL" auto="空白页" hint="每行一个" wide>
 				<Textarea value={form.urls} onChange={(e) => set({ urls: e.target.value })} rows={3} aria-label="启动 URL" placeholder="https://github.com/login" />
