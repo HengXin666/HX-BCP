@@ -64,20 +64,20 @@ export function FlowDetail(props: { flow: Flow | null; onHost: (h: string) => vo
 					{r.url}
 				</CardTitle>
 				<div className="flex flex-wrap gap-2">
-					<Button size="xs" variant="outline" onClick={() => void copy(asCurl(r), "curl")}>
+					<Button data-testid="flow-copy-curl" size="xs" variant="outline" onClick={() => void copy(asCurl(r), "curl")}>
 						<Copy className="size-3.5" />curl
 					</Button>
-					<Button size="xs" variant="outline" onClick={() => void copy(asFetch(r), "fetch")}>
+					<Button data-testid="flow-copy-fetch" size="xs" variant="outline" onClick={() => void copy(asFetch(r), "fetch")}>
 						<Copy className="size-3.5" />fetch
 					</Button>
-					<Button size="xs" variant="outline" onClick={() => void copy(r.url, "URL")}>
+					<Button data-testid="flow-copy-url" size="xs" variant="outline" onClick={() => void copy(r.url, "URL")}>
 						<Copy className="size-3.5" />URL
 					</Button>
-					<Button size="xs" variant="ghost" onClick={() => props.onHost(splitUrl(r.url)[0].split(":")[0])}>
+					<Button data-testid="flow-filter-host" size="xs" variant="ghost" onClick={() => props.onHost(splitUrl(r.url)[0].split(":")[0])}>
 						<Filter className="size-3.5" />只看这个 host
 					</Button>
 					{r.client ? (
-						<Button size="xs" variant="ghost" onClick={() => props.onClient(r.client ?? "")}>
+						<Button data-testid="flow-filter-client" size="xs" variant="ghost" onClick={() => props.onClient(r.client ?? "")}>
 							<Filter className="size-3.5" />只看这个客户端
 						</Button>
 					) : null}
@@ -118,8 +118,8 @@ export function FlowDetail(props: { flow: Flow | null; onHost: (h: string) => vo
 						{ref?.sha256 ? (
 							<div className="flex items-center gap-2 t-aux text-muted-foreground">
 								完整体 {bytes(ref.size)} 在取证池
-								<Button size="xs" variant="outline" onClick={() => fetchBody(0)}>取回</Button>
-								{body && !body.eof ? <Button size="xs" variant="ghost" onClick={() => fetchBody(body.got)}>续读</Button> : null}
+								<Button data-testid="flow-body-fetch" size="xs" variant="outline" onClick={() => fetchBody(0)}>取回</Button>
+								{body && !body.eof ? <Button data-testid="flow-body-more" size="xs" variant="ghost" onClick={() => fetchBody(body.got)}>续读</Button> : null}
 							</div>
 						) : null}
 						{body || r.post_data ? (

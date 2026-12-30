@@ -52,30 +52,30 @@ export function CachePage(): JSX.Element {
 				title="缓存"
 				desc="所有浏览器共用的内容寻址缓存库. 命中次数是历史累计."
 				right={
-					<Button size="sm" variant="outline" onClick={() => void purge()}>
+					<Button data-testid="cache-purge" size="sm" variant="outline" onClick={() => void purge()}>
 						清理过期
 					</Button>
 				}
 			/>
-			<Card className="flex flex-wrap items-center gap-2 p-3">
-				<Input
+			<Card className="flex flex-row flex-wrap items-center gap-2 p-3">
+				<Input data-testid="cache-search"
 					className="h-8 w-72"
 					placeholder="URL 片段"
 					value={q}
 					onChange={(e) => setQ(e.target.value)}
 					onKeyDown={(e) => e.key === "Enter" && setApplied({ q, order })}
 				/>
-				<NativeSelect size="sm" value={order} onChange={(e) => (setOrder(e.target.value), setApplied({ q, order: e.target.value }))}>
+				<NativeSelect data-testid="cache-order" size="sm" value={order} onChange={(e) => (setOrder(e.target.value), setApplied({ q, order: e.target.value }))}>
 					<NativeSelectOption value="hits">按命中</NativeSelectOption>
 					<NativeSelectOption value="recent">按时间</NativeSelectOption>
 					<NativeSelectOption value="size">按体积</NativeSelectOption>
 				</NativeSelect>
-				<Button size="sm" variant="primary" onClick={() => setApplied({ q, order })}>
+				<Button data-testid="cache-apply" size="sm" variant="primary" onClick={() => setApplied({ q, order })}>
 					查询
 				</Button>
 				<span className="ml-auto t-aux text-muted-foreground">{list.data ? list.data.count + " 条" : ""}</span>
 			</Card>
-			<DataTable<Entry>
+			<DataTable<Entry> data-testid="cache-table"
 				rows={list.data?.entries ?? []}
 				rowKey={(e) => e.key}
 				loading={list.loading}
@@ -139,10 +139,10 @@ function EntrySheet(props: { entry: Entry | null; onClose: () => void; onDelete:
 								<dd className="m-0 break-all font-mono">{e.etag || "-"}</dd>
 							</dl>
 							<div className="flex gap-2">
-								<Button size="sm" variant="outline" onClick={() => void copyText(e.url).then(() => toast.success("已复制 URL"))}>
+								<Button data-testid="cache-copy-url" size="sm" variant="outline" onClick={() => void copyText(e.url).then(() => toast.success("已复制 URL"))}>
 									复制 URL
 								</Button>
-								<Button size="sm" variant="destructive" onClick={() => props.onDelete(e)}>
+								<Button data-testid="cache-delete" size="sm" variant="destructive" onClick={() => props.onDelete(e)}>
 									<Trash2 className="size-4" />
 									删除
 								</Button>

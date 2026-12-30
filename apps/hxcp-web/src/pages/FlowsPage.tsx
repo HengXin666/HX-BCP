@@ -94,7 +94,7 @@ export function FlowsPage(props: { query: URLSearchParams; onQuery: (q: Record<s
 				title="抓包"
 				desc="每个请求一行. 隧道连接只记 CONNECT, 想看明文去 主机与 TLS 把 host 切到解密."
 				right={
-					<Button asChild variant="outline" size="sm">
+					<Button data-testid="flows-export-har" asChild variant="outline" size="sm">
 						<a href={"flows.har" + (qs ? "?" + qs : "")} download>
 							<Download className="size-4" />
 							导出 HAR
@@ -102,46 +102,46 @@ export function FlowsPage(props: { query: URLSearchParams; onQuery: (q: Record<s
 					</Button>
 				}
 			/>
-			<Card className="flex flex-wrap items-center gap-2 p-3">
-				<Input className="h-8 w-44" placeholder="host 后缀" value={draft.host} onChange={(e) => set("host", e.target.value)} onKeyDown={onEnter} />
-				<Input className="h-8 w-20" placeholder="状态" value={draft.status} onChange={(e) => set("status", e.target.value)} onKeyDown={onEnter} />
-				<Input className="h-8 w-56" placeholder="关键字 (URL / 头 / 参数)" value={draft.q} onChange={(e) => set("q", e.target.value)} onKeyDown={onEnter} />
-				<NativeSelect size="sm" value={draft.client} onChange={(e) => set("client", e.target.value, true)}>
+			<Card className="flex flex-row flex-wrap items-center gap-2 p-3">
+				<Input data-testid="flows-host" className="h-8 w-44" placeholder="host 后缀" value={draft.host} onChange={(e) => set("host", e.target.value)} onKeyDown={onEnter} />
+				<Input data-testid="flows-status" className="h-8 w-20" placeholder="状态" value={draft.status} onChange={(e) => set("status", e.target.value)} onKeyDown={onEnter} />
+				<Input data-testid="flows-q" className="h-8 w-56" placeholder="关键字 (URL / 头 / 参数)" value={draft.q} onChange={(e) => set("q", e.target.value)} onKeyDown={onEnter} />
+				<NativeSelect data-testid="flows-client" size="sm" value={draft.client} onChange={(e) => set("client", e.target.value, true)}>
 					<NativeSelectOption value="">全部客户端</NativeSelectOption>
 					{clientNames.map((c) => (
 						<NativeSelectOption key={c} value={c}>{c}</NativeSelectOption>
 					))}
 				</NativeSelect>
-				<NativeSelect size="sm" value={draft.kind} onChange={(e) => set("kind", e.target.value, true)}>
+				<NativeSelect data-testid="flows-kind" size="sm" value={draft.kind} onChange={(e) => set("kind", e.target.value, true)}>
 					<NativeSelectOption value="">全部类型</NativeSelectOption>
 					<NativeSelectOption value="flow">请求</NativeSelectOption>
 					<NativeSelectOption value="hit">命中</NativeSelectOption>
 					<NativeSelectOption value="tunnel">隧道</NativeSelectOption>
 				</NativeSelect>
-				<NativeSelect size="sm" value={draft.via} onChange={(e) => set("via", e.target.value, true)}>
+				<NativeSelect data-testid="flows-via" size="sm" value={draft.via} onChange={(e) => set("via", e.target.value, true)}>
 					<NativeSelectOption value="">全部入口</NativeSelectOption>
 					<NativeSelectOption value="proxy">代理档</NativeSelectOption>
 					<NativeSelectOption value="cdp">CDP 档</NativeSelectOption>
 				</NativeSelect>
-				<NativeSelect size="sm" value={draft.days} onChange={(e) => set("days", e.target.value, true)}>
+				<NativeSelect data-testid="flows-days" size="sm" value={draft.days} onChange={(e) => set("days", e.target.value, true)}>
 					<NativeSelectOption value="1">最近 1 天</NativeSelectOption>
 					<NativeSelectOption value="3">3 天</NativeSelectOption>
 					<NativeSelectOption value="7">7 天</NativeSelectOption>
 					<NativeSelectOption value="0">全部</NativeSelectOption>
 				</NativeSelect>
-				<Button size="sm" variant="primary" onClick={apply} disabled={busy}>
+				<Button data-testid="flows-apply" size="sm" variant="primary" onClick={apply} disabled={busy}>
 					<RefreshCw className={"size-4" + (busy ? " animate-spin" : "")} />
 					查询
 				</Button>
 				<label className="ml-auto inline-flex items-center gap-2 t-aux text-muted-foreground">
-					<Switch size="sm" checked={live} onCheckedChange={setLive} aria-label="实时" />
+					<Switch data-testid="flows-live" size="sm" checked={live} onCheckedChange={setLive} aria-label="实时" />
 					实时尾随
 				</label>
 			</Card>
 			<Spark rows={rows} />
 			<div className="grid min-w-0 gap-3 xl:grid-cols-[minmax(0,1.5fr)_minmax(380px,1fr)]" data-density="compact">
 				<div className="flex min-w-0 flex-col gap-2">
-					<DataTable<Flow>
+					<DataTable<Flow> data-testid="flows-table"
 						rows={rows}
 						rowKey={(r, i) => r.at + ":" + i}
 						loading={busy && !rows.length}
@@ -193,7 +193,7 @@ export function FlowsPage(props: { query: URLSearchParams; onQuery: (q: Record<s
 					<div className="flex items-center gap-3 t-aux text-muted-foreground">
 						<span>已载 {rows.length} 条{live ? ", 实时中" : ""}</span>
 						{more ? (
-							<Button size="xs" variant="ghost" onClick={() => load(rows.length)} disabled={busy}>
+							<Button data-testid="flows-more" size="xs" variant="ghost" onClick={() => load(rows.length)} disabled={busy}>
 								加载更多
 							</Button>
 						) : null}

@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { ConfirmHost, Toaster, TooltipProvider } from "./ui";
 import "./styles.css";
 import { App } from "./App";
-import { applyTheme } from "./lib/theme";
+import { ThemeProvider, applyTheme } from "./lib/theme";
 
 const host = document.getElementById("root");
 if (!host) throw new Error("缺少 #root 挂载点");
@@ -11,10 +11,12 @@ if (!host) throw new Error("缺少 #root 挂载点");
 applyTheme();
 createRoot(host).render(
 	<StrictMode>
-		<TooltipProvider>
-			<App />
-			<ConfirmHost />
-			<Toaster />
-		</TooltipProvider>
+		<ThemeProvider defaultMode="dark">
+			<TooltipProvider delayDuration={300}>
+				<App />
+				<ConfirmHost />
+				<Toaster />
+			</TooltipProvider>
+		</ThemeProvider>
 	</StrictMode>,
 );

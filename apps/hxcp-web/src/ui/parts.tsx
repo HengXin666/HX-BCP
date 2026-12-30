@@ -47,9 +47,11 @@ export function StatCard(props: { label: string; value: ReactNode; hint?: ReactN
 	const body = (
 		<CardContent className="flex flex-col gap-1 p-4">
 			<span className="t-aux text-muted-foreground">{props.label}</span>
-			<span className={"t-page tabular-nums " + (STAT_TONE[props.tone ?? "default"] ?? "")}>{props.value}</span>
+			<span className="flex min-w-0 items-center gap-2">
+				<span className={"t-page truncate tabular-nums " + (STAT_TONE[props.tone ?? "default"] ?? "")}>{props.value}</span>
+				{props.extra}
+			</span>
 			{props.hint ? <span className="truncate t-aux text-muted-foreground" title={typeof props.hint === "string" ? props.hint : undefined}>{props.hint}</span> : null}
-			{props.extra}
 		</CardContent>
 	);
 	if (!props.onClick) return <Card className="min-w-0 py-0" data-testid={props.testId}>{body}</Card>;

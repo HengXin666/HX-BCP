@@ -13,7 +13,7 @@ export function Snippet(props: { code: string; title?: string; maxHeight?: strin
 		<div className="min-w-0 overflow-hidden rounded-md border border-border bg-muted/40">
 			<div className="flex h-8 items-center gap-2 border-b border-border px-3">
 				<span className="t-aux text-muted-foreground">{props.title ?? ""}</span>
-				<Button size="icon-xs" variant="ghost" className="ml-auto" onClick={copy} aria-label="复制">
+				<Button data-testid="snippet-copy" size="icon-xs" variant="ghost" className="ml-auto" onClick={copy} aria-label="复制">
 					<Copy className="size-3.5" />
 				</Button>
 			</div>

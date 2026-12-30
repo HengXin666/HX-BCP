@@ -36,7 +36,7 @@ export function Topbar(props: { stats: Stats | null; error: string }): JSX.Eleme
 				) : null}
 				<Tooltip>
 					<TooltipTrigger asChild>
-						<Button size="icon-sm" variant="ghost" onClick={() => setMode(NEXT[mode])} aria-label="切换主题">
+						<Button data-testid="theme-toggle" size="icon-sm" variant="ghost" onClick={() => setMode(NEXT[mode])} aria-label="切换主题">
 							<Icon className="size-4" />
 						</Button>
 					</TooltipTrigger>

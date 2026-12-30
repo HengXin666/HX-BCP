@@ -70,6 +70,7 @@ export function DataTable<T>(props: {
 	maxHeight?: string;
 	bare?: boolean;
 	label?: string;
+	"data-testid"?: string;
 }): JSX.Element {
 	const cols = useMemo<ColumnDef<T, unknown>[]>(
 		() =>
@@ -95,8 +96,8 @@ export function DataTable<T>(props: {
 			className={props.tableClassName}
 		/>
 	);
-	if (!props.maxHeight) return table;
-	return <div className="overflow-auto" style={{ maxHeight: props.maxHeight }}>{table}</div>;
+	if (!props.maxHeight && !props["data-testid"]) return table;
+	return <div className={props.maxHeight ? "overflow-auto" : "min-w-0"} style={props.maxHeight ? { maxHeight: props.maxHeight } : undefined} data-testid={props["data-testid"]}>{table}</div>;
 }
 
 /** 搜索框: 左侧放大镜, 受控字符串. */

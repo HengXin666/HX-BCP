@@ -57,7 +57,7 @@ export function OverviewPage(props: { stats: Stats | null; go: (page: string, q?
 				</Card>
 			</div>
 			<Block title="接入的客户端" desc="每个入口端口或 CDP 挂载算一个客户端, 点一行看它的抓包">
-				<DataTable<Client>
+				<DataTable<Client> data-testid="overview-clients"
 					rows={clients.data?.clients ?? []}
 					rowKey={(c) => c.client}
 					loading={clients.loading}
