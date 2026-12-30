@@ -15,7 +15,7 @@ import time
 from .attach import open_fleet
 from .launcher import launch, port_open
 from .proxy import add_parser as add_proxy_parser
-from . import policy
+from . import paths, policy
 from .store import Store
 
 
@@ -191,7 +191,7 @@ def import_seed(store: Store, seed_dir: str) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="hxcp", description="HX-Capture-Proxy")
-    ap.add_argument("--cache-dir", default=os.path.expanduser("~/loli_data/hxcp"))
+    ap.add_argument("--cache-dir", default="", help="store dir, default $XDG_DATA_HOME/hx-bcp/hxcp")
     ap.add_argument("--store-dir", default="",
                     help="共享缓存库目录 (缓存/flow/运行态都放这里, 多个浏览器共用); 空 = 用 --cache-dir")
     ap.add_argument("--max-bytes", type=int, default=8 * 1024 * 1024)
@@ -245,8 +245,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--days", type=float, default=0, help="flows: 最近 N 天; flow-purge: 保留 N 天")
     p.set_defaults(fn=cmd_cache)
     a = ap.parse_args(argv)
-    if a.store_dir:
-        a.cache_dir = a.store_dir
+    a.cache_dir = paths.store_dir(a.store_dir or a.cache_dir)
     return int(a.fn(a) or 0)
 
 

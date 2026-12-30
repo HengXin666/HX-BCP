@@ -16,17 +16,19 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import bcp_paths
+
 HUMAN = "human"
 AGENT = "agent"
 PROJECT_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{1,39}$")
-TOKEN_FILE = Path.home() / ".bcp" / "human.token"
+TOKEN_FILE = bcp_paths.config_dir() / "human.token"
 TOKEN_TTL_S = 12 * 3600
 TOKEN_BYTES = 24
 HEADER_LANE = "x-bcp-lane"
 HEADER_PROJECT = "x-bcp-project"
 HEADER_HUMAN_TOKEN = "x-bcp-human-token"
 HEADER_WEBX = "x-bcp-webx-human"
-WEBX_FILE = Path.home() / ".bcp" / "webx.secret"
+WEBX_FILE = bcp_paths.config_dir() / "webx.secret"
 AGENT_GROUP_PREFIX = "agent:"
 SESSION_COOKIE = "bcp_human"
 SESSION_LABEL = b"bcp-console-session:"
@@ -65,7 +67,7 @@ def read_human_token(path: Path | None = None) -> str:
 def issue_human_token(path: Path | None = None) -> str:
     """生成人类令牌并只写到本机文件 (权限 0600), 返回令牌. """
     file = path or TOKEN_FILE
-    file.parent.mkdir(parents=True, exist_ok=True)
+    bcp_paths.ensure_private(file.parent)
     token = secrets.token_urlsafe(TOKEN_BYTES)
     file.write_text(token + "\n", encoding="utf-8")
     file.chmod(0o600)
@@ -187,7 +189,7 @@ def loopback_admitted(peer: str, host: str) -> bool:
     """Local caller rule of the human lane: the socket peer is loopback and Host is a loopback name.
 
     The peer is the proof: whoever can open a socket to 127.0.0.1 runs on this machine with the
-    same reach as HX-BCP itself (it could read ~/.bcp/human.token anyway), so asking it for the
+    same reach as HX-BCP itself (it could read the local human token file anyway), so asking it for the
     token proves nothing. Host is only an extra narrowing, never a proof on its own: it refuses
     DNS rebinding, where a web page on evil.example resolves to 127.0.0.1, its fetches reach 8325
     from a loopback peer but carry Host evil.example. A front reverse proxy would make every caller
@@ -209,7 +211,7 @@ def decide(lane: str, token: str = "", project: str = "",
     audit["by"]:
       1. loopback: loopback_admitted(peer, host) computed by the caller from the socket peer,
       2. session: a valid console session cookie sent from a same-origin page (from_self),
-      3. webx: the x-bcp-webx-human header equals ~/.bcp/webx.secret, HX-WebX adds it only for its
+      3. webx: the x-bcp-webx-human header equals the local webx.secret, HX-WebX adds it only for its
          password session requests and strips it from every other request,
       4. token: the token header equals the local token.
     They are alternatives, not layers, so the order only decides what audit says.
@@ -267,16 +269,20 @@ def may_operate(decision: Decision, env_lane: str, env_project: str = "", write:
 def main(argv: list[str] | None = None) -> int:
     '''命令行入口: issue 生成本机人类令牌, check 查看令牌是否存在, 都不回显令牌本身'''
     import argparse
+    import sys
 
     parser = argparse.ArgumentParser(prog='bcp-lane', description='human token stays in a local file only')
-    parser.add_argument('--path', type=Path, default=None, help='token file, default ~/.bcp/human.token')
+    parser.add_argument('--path', type=Path, default=None, help='token file, default $XDG_CONFIG_HOME/hx-bcp/human.token')
     sub = parser.add_subparsers(dest='cmd', required=True)
     sub.add_parser('issue', help='generate a new local human token, the old one stops working')
     sub.add_parser('check', help='report whether a local human token exists')
-    sub.add_parser('webx-issue', help='generate the HX-WebX secret, ~/.bcp/webx.secret, the old one stops working')
+    sub.add_parser('webx-issue', help='generate the HX-WebX secret, $XDG_CONFIG_HOME/hx-bcp/webx.secret, the old one stops working')
     url = sub.add_parser('unlock-url', help='print a console link valid for 10 minutes, the token is not in it')
     url.add_argument('--base', default='http://127.0.0.1:8325/', help='console address')
     args = parser.parse_args(argv)
+    moved = bcp_paths.migrate_legacy()
+    if moved:
+        print(f'migrated {", ".join(moved)} to {bcp_paths.config_dir()}', file=sys.stderr)
     file = args.path or TOKEN_FILE
     if args.cmd == 'issue':
         issue_human_token(file)

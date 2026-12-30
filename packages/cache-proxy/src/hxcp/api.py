@@ -220,12 +220,14 @@ def main(argv: list[str] | None = None) -> int:
     """
     import argparse
     ap = argparse.ArgumentParser(prog="hxcp.api", description="HX-Capture-Proxy HTTP API")
-    ap.add_argument("--cache-dir", default=os.path.expanduser("~/loli_data/hxcp"))
+    ap.add_argument("--cache-dir", default="", help="store dir, default $XDG_DATA_HOME/hx-bcp/hxcp")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8898)
     ap.add_argument("--token", default=os.environ.get("HXCP_API_TOKEN", ""))
     a = ap.parse_args(argv)
-    return serve(a.cache_dir, a.host, a.port, a.token)
+    from . import paths
+
+    return serve(paths.store_dir(a.cache_dir), a.host, a.port, a.token)
 
 
 if __name__ == "__main__":
