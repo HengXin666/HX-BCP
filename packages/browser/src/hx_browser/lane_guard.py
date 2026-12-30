@@ -49,8 +49,8 @@ def decide_from(conn) -> lane.Decision:
 
     project from header or ?project=; a request carrying x-api-key is pinned to the agent lane.
     human proof is a loopback socket peer (only when settings.human_loopback is on), the console session
-    cookie when the browser marks the request as coming from a page of this origin, or the token
-    header (rules and order in lane.decide). The peer is conn.client, the socket address uvicorn
+    cookie when the browser marks the request as coming from a page of this origin, the HX-WebX header,
+    or the token header (rules and order in lane.decide). The peer is conn.client, the socket address uvicorn
     reports; hxb serve runs uvicorn with proxy_headers off so no X-Forwarded-For can rewrite it.
     """
     headers, query = conn.headers, conn.query_params
@@ -60,7 +60,8 @@ def decide_from(conn) -> lane.Decision:
     loopback = loopback_enabled() and lane.loopback_admitted(peer, headers.get("host", ""))
     return lane.decide(headers.get(lane.HEADER_LANE, ""), headers.get(lane.HEADER_HUMAN_TOKEN, ""), project,
                        session=conn.cookies.get(lane.SESSION_COOKIE, ""), from_self=from_self,
-                       loopback=loopback, agent_credential=bool(headers.get(API_KEY_HEADER, "")))
+                       loopback=loopback, agent_credential=bool(headers.get(API_KEY_HEADER, "")),
+                       webx=headers.get(lane.HEADER_WEBX, ""))
 
 
 def loopback_enabled() -> bool:
