@@ -22,6 +22,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from . import (
+    display_iso,
     doctor,
     hxcp_link,
     leakproof,
@@ -118,7 +119,7 @@ def build_router(start_env, manager) -> APIRouter:
         rt = get_runtime(env_id)
         if rt is None:
             return fail("环境未运行")
-        if (rt.display_source_detail or "").startswith("wayland:"):
+        if (rt.display_source_detail or "").startswith(display_iso.WAYLAND_DETAIL):
             # Wayland 不允许客户端抢焦点/查看他人窗口: 如实告知, 不假装成功
             return fail("原生 Wayland 窗口无法由外部程序定位, 请在桌面任务栏中切换")
         res = await asyncio.to_thread(

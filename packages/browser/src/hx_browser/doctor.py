@@ -17,7 +17,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from . import dnsleak, kernels, launch_hooks, leakproof, netcheck, sandbox, tlsprobe
+from . import display_iso, dnsleak, kernels, launch_hooks, leakproof, netcheck, sandbox, tlsprobe
 from .firefox_prefs import chinese_fonts
 from .prefs import MODE_IP, ON
 from .profile_rules import effective_languages, effective_timezone, is_firefox
@@ -231,6 +231,16 @@ def _kernel(env, settings) -> dict:
     return check("kernel", HEALTHY, "%s · %s" % (env.fingerprint.kernel or "默认", exe))
 
 
+def _sandbox_display(env) -> str:
+    if env.fingerprint.headless:
+        return "无窗口"
+    if display_iso.wants_wayland(env):
+        return "原生 Wayland 窗口, 可用显卡"
+    if env.prefs.sandbox_x11 == display_iso.SHARED:
+        return "X 显示为共享模式"
+    return "有桌面时 X 显示走 Xephyr 嵌套, 软件渲染"
+
+
 def _isolation(env) -> dict:
     if env.prefs.isolation == "sandbox":
         if not sandbox.available():
@@ -245,8 +255,7 @@ def _isolation(env) -> dict:
             "isolation",
             CONFIGURED,
             "bubblewrap 沙箱",
-            "PID/IPC/UTS/网络/家目录/显示/字体隔离 + seccomp; 内核共享"
-            + ("; X 显示为共享模式" if env.prefs.sandbox_x11 == "shared" else ""),
+            "PID/IPC/UTS/网络/家目录/显示/字体隔离 + seccomp; 内核共享; " + _sandbox_display(env),
         )
     why = leakproof.sandbox_blocker(env)
     acked = leakproof.HOST_LOOPBACK in (env.leak_ack or [])

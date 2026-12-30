@@ -143,7 +143,7 @@ async def prepare(env, profile_dir: Path, plan=None, cdp_port: int = 0, settings
     prep.fonts = fontiso.prepare(
         profile_dir, env.prefs.font_isolation, env.prefs.fonts, env.fingerprint.os
     )
-    if plan is not None and display_iso.wants_wayland(env):
+    if plan is not None and display_iso.wants_wayland(env, plan):
         display_iso.use_wayland(env.id, plan)
     if is_sandbox(env):
         await _prepare_sandbox(env, prep)
@@ -174,7 +174,7 @@ async def _prepare_sandbox(env, prep: LaunchPrep) -> None:
     if (
         plan is not None
         and plan.source == "desktop"
-        and not display_iso.wants_wayland(env)
+        and not plan.source_detail.startswith(display_iso.WAYLAND_DETAIL)
         and env.prefs.sandbox_x11 == display_iso.NESTED
     ):
         display_iso.start_nested(env.id, plan)
@@ -234,7 +234,7 @@ def wrap_argv(env, argv: list[str], launch_env: dict) -> list[str]:
     argv = list(argv)
     detail = getattr(prep.plan, "source_detail", "") if prep and prep.plan else ""
     if not is_sandbox(env) or prep is None or prep.run_dir is None:
-        if detail.startswith("wayland:"):
+        if detail.startswith(display_iso.WAYLAND_DETAIL):
             display_iso.apply_wayland(argv, launch_env, detail.split(":", 1)[1], False)
         return argv
     spec = sandbox.SandboxSpec(

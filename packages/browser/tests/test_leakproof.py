@@ -18,8 +18,9 @@ FF = next(k.id for k in kernels.KERNELS if k.family == kernels.GECKO)
 
 @pytest.fixture
 def host(monkeypatch):
-    """Host switches: bwrap present, Xephyr present, a visible desktop. Tests flip them."""
-    state = {"bwrap": True, "xephyr": True, "desktop": True}
+    """Host switches: bwrap present, Xephyr present, a visible desktop, no Wayland socket. Tests flip them."""
+    state = {"bwrap": True, "xephyr": True, "desktop": True, "wayland": ""}
+    monkeypatch.setattr(leakproof.display_iso, "wayland_socket", lambda: state["wayland"])
     monkeypatch.setattr(leakproof.sandbox, "available", lambda: state["bwrap"])
     monkeypatch.setattr(leakproof, "_has_xephyr", lambda: state["xephyr"])
     monkeypatch.setattr(leakproof, "_desktop_visible", lambda: state["desktop"])
@@ -67,6 +68,13 @@ def test_visible_desktop_without_xephyr_is_unavoidable(c, host):
     assert d["prefs"]["isolation"] == "process" and "Xephyr" in d["leak"]["unavoidable"]["host_loopback"]
     d = _post(c, "/environments", {"name": "e", "fingerprint": {"headless": True}})["data"]
     assert d["prefs"]["isolation"] == "sandbox"
+
+
+def test_wayland_desktop_without_xephyr_still_sandboxes(c, host):
+    host["xephyr"], host["wayland"] = False, "/run/user/1000/wayland-0"
+    d = _post(c, "/environments", {"name": "w"})["data"]
+    assert d["prefs"]["isolation"] == "sandbox" and d["prefs"]["window_system"] == "auto"
+    assert d["leak"]["guarded"]
 
 
 def test_update_opening_a_guard_needs_ack_and_ack_sticks(c):

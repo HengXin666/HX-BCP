@@ -76,7 +76,7 @@ def sandbox_blocker(env, headless_default: bool | None = None) -> str:
         headless_default = settings_manager.load().headless_default
     if env.fingerprint.headless or headless_default:
         return ""
-    if display_iso.wants_wayland(env):
+    if display_iso.wants_wayland(env, sandboxed=True):
         return "" if display_iso.wayland_socket() else "选了 Wayland 但找不到 Wayland socket"
     if env.prefs.sandbox_x11 == display_iso.NESTED and not _has_xephyr():
         if _desktop_visible():
