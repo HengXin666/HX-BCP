@@ -67,7 +67,7 @@ export function Row(props: { label: string; hint?: string; children: ReactNode }
 }
 
 export function fmtTime(ms: number | undefined): string {
-	return ms ? new Date(ms).toLocaleString() : "-";
+	return ms ? new Date(ms).toLocaleString("zh-CN", { hour12: false }) : "-";
 }
 
 /** 逗号或空白分隔转数组, 去重去空. */

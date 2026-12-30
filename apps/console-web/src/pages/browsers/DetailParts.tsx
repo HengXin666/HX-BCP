@@ -12,7 +12,7 @@ export function readOnly(env: Env): boolean {
 
 /** 毫秒时间戳转本地时间; 0 或缺失返回 null, 由 KV 显示 "未上报". */
 export function ts(ms: number | undefined | null): string | null {
-	return ms ? new Date(ms).toLocaleString() : null;
+	return ms ? new Date(ms).toLocaleString("zh-CN", { hour12: false }) : null;
 }
 
 /** 写按钮: 只读环境一律 disabled, 外层 span 带提示 (disabled 按钮自己收不到悬停). */

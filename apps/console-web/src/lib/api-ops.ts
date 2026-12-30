@@ -33,5 +33,5 @@ export function ago(ms: number | undefined | null): string {
 	if (s < 3600) return Math.round(s / 60) + " 分钟前";
 	if (s < 86400) return Math.round(s / 3600) + " 小时前";
 	if (s < 86400 * 30) return Math.round(s / 86400) + " 天前";
-	return new Date(ms).toLocaleDateString();
+	return new Date(ms).toLocaleDateString("zh-CN");
 }

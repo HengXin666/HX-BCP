@@ -21,7 +21,7 @@ const LEVEL: Record<LogLevel, "destructive" | "warning" | "success" | "outline">
 function LogRow({ l }: { l: LogLine }): JSX.Element {
 	return (
 		<div className="flex items-start gap-2 border-b border-border/60 px-3 py-1.5 font-mono t-aux" data-log-level={l.level} title={l.detail}>
-			<span className="shrink-0 tabular-nums text-muted-foreground">{new Date(l.time).toLocaleTimeString()}</span>
+			<span className="shrink-0 tabular-nums text-muted-foreground">{new Date(l.time).toLocaleTimeString("zh-CN", { hour12: false })}</span>
 			<Badge variant={LEVEL[l.level]} className="shrink-0 px-1">{l.level}</Badge>
 			<span className="min-w-0 break-all">{l.message}</span>
 		</div>

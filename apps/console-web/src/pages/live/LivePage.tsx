@@ -1,5 +1,5 @@
 /**
- * 运行中页: 只列 in_use 的浏览器, 卡片网格, 每张显示运行时长, 出口地区, 车道, 窗口标题, 待重启标记,
+ * 运行中页: 列全部在跑的浏览器 (runtime 非空, 人工与 Agent 都算; in_use 只表示 Agent 占用), 卡片网格, 每张显示运行时长, 出口地区, 车道, 窗口标题, 待重启标记,
  * 操作是 聚焦窗口 / 重启 / 停止. 写操作后 invalidate 由 api-write / api-ops 内部完成, 这里只 reload.
  */
 import { useState, type JSX } from "react";
@@ -8,11 +8,13 @@ import { listEnvs, type Env, type Result } from "../../lib/api";
 import { opsApi, ago } from "../../lib/api-ops";
 import { envApi } from "../../lib/api-write";
 import { usePoll } from "../../lib/hooks";
+import { isRunning } from "../../lib/env-query";
 import { PageLoading } from "../PageLoading";
 import { PageTitle } from "../PageTitle";
 
 /** 后端时间戳可能是秒也可能是毫秒, 统一成毫秒再交给 ago. */
 const toMs = (t: number | undefined): number => (!t ? 0 : t < 1e12 ? t * 1000 : t);
+const since = (e: Env): number => Number(e.runtime?.started_at) || e.in_use_since || 0;
 
 function uptime(since: number): string {
 	if (!since) return "-";
@@ -40,7 +42,7 @@ function LiveCard(props: { env: Env; busy: string; act: (op: string, call: () =>
 					{e.window_title || "无窗口标题"}
 				</div>
 				<div className="t-aux flex gap-3 text-muted-foreground">
-					<span>已运行 {uptime(e.in_use_since)}</span>
+					<span>已运行 {uptime(since(e))}</span>
 					<span className="truncate">{region}</span>
 				</div>
 				<div className="flex gap-1">
@@ -65,9 +67,9 @@ export function LivePage(): JSX.Element {
 	const [busy, setBusy] = useState<Record<string, string>>({});
 	const [stopping, setStopping] = useState(false);
 
-	const all = envs.result?.ok ? envs.result.data.filter((e) => e.in_use) : [];
+	const all = envs.result?.ok ? envs.result.data.filter(isRunning) : [];
 	const rows = kw ? all.filter((e) => (e.name + " " + (e.window_title ?? "") + " " + e.folder).toLowerCase().includes(kw.toLowerCase())) : all;
-	rows.sort((a, b) => (a.in_use_since || 0) - (b.in_use_since || 0));
+	rows.sort((a, b) => toMs(since(a)) - toMs(since(b)));
 
 	const act = (id: string, op: string, call: () => Promise<Result<unknown>>): void => {
 		setBusy((b) => ({ ...b, [id]: op }));
@@ -113,7 +115,7 @@ export function LivePage(): JSX.Element {
 					))}
 				</div>
 			)}
-			<span className="t-aux tabular-nums text-muted-foreground">最早启动于 {rows.length ? ago(toMs(rows[0].in_use_since)) : "-"}</span>
+			<span className="t-aux tabular-nums text-muted-foreground">最早启动于 {rows.length ? ago(toMs(since(rows[0]))) : "-"}</span>
 		</div>
 	);
 }

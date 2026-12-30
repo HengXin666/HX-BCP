@@ -137,7 +137,7 @@ export function PackTab(props: { env: Env; ro: boolean }): JSX.Element {
 			<KV
 				rows={[
 					["环境状态", running ? "运行中, 可导出" : "未运行, 导出要先启动"],
-					["本次导出", last ? new Date(last.at).toLocaleString() + ", " + fmtBytes(last.bytes) : null],
+					["本次导出", last ? new Date(last.at).toLocaleString("zh-CN", { hour12: false }) + ", " + fmtBytes(last.bytes) : null],
 				]}
 			/>
 			<label className="flex flex-col gap-1 t-aux text-muted-foreground">

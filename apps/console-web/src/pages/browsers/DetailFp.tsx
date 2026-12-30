@@ -104,7 +104,7 @@ function LiveFp(props: { env: Env }): JSX.Element {
 /** CDP 的 expires 是秒, -1 或 session 为会话 cookie. */
 function expiry(c: CookieItem): string {
 	if (c.session || !c.expires || c.expires < 0) return "会话";
-	return new Date(c.expires * 1000).toLocaleString();
+	return new Date(c.expires * 1000).toLocaleString("zh-CN", { hour12: false });
 }
 
 const COOKIE_COLS: DataTableColumn<CookieItem>[] = [

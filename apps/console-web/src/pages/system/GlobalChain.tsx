@@ -135,11 +135,13 @@ export function GlobalChain(): JSX.Element {
 								const r = results[k];
 								const st: SegState = checks.pending.has(k) ? "warn" : !r ? "na" : r.ok ? "ok" : "bad";
 								return (
-									<li key={k} className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1 transition-colors duration-150 hover:bg-accent/40" data-upstream={k} data-state={st}>
-										<StateBadge state={st} text={checks.pending.has(k) ? "检测中" : undefined} />
-										<span className="min-w-0 flex-1 truncate font-mono" title={k}>{k.replace(/^.*:\/\//, "")}</span>
-										<span className="shrink-0 tabular-nums text-muted-foreground">{v.n} 环境</span>
-										<span className="w-[9.5rem] shrink-0 truncate text-right font-mono tabular-nums" title={r?.ok ? r.isp : r?.error}>
+									<li key={k} className="flex min-w-0 flex-col gap-0.5 rounded-md px-2 py-1 transition-colors duration-150 hover:bg-accent/40" data-upstream={k} data-state={st}>
+										<span className="flex min-w-0 items-center gap-2">
+											<StateBadge state={st} text={checks.pending.has(k) ? "检测中" : undefined} />
+											<span className="min-w-0 flex-1 truncate font-mono" title={k}>{k.replace(/^.*:\/\//, "")}</span>
+											<span className="shrink-0 tabular-nums text-muted-foreground">{v.n} 环境</span>
+										</span>
+										<span className="truncate pl-1 font-mono tabular-nums text-muted-foreground" title={r?.ok ? r.isp : r?.error}>
 											{r?.ok ? r.ip + " " + (r.country ?? "") + " " + r.latency_ms + "ms" : r ? "不通" : "未检测"}
 										</span>
 									</li>

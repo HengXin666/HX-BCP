@@ -15,7 +15,7 @@ const META: Record<CheckKind, { title: string; hint: string }> = {
 	audit: { title: "一致性自检", hint: "fingerprint-audit 的规则: 时区, 语言, WebRTC, 指纹字段是否互相矛盾. 约 5 分钟, 报告也会更新全局指纹结论." },
 };
 
-const when = (ms?: number): string => (ms ? new Date(ms).toLocaleString() : "");
+const when = (ms?: number): string => (ms ? new Date(ms).toLocaleString("zh-CN", { hour12: false }) : "");
 
 function Head(props: { s: CheckState }): JSX.Element | null {
 	const s = props.s;

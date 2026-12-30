@@ -25,6 +25,8 @@ function env(id, name, o = {}) {
 const run = (port) => ({ pid: 4000 + port, debug_port: port, cdp_http: "http://127.0.0.1:" + port, started_at: now - 23 * MIN });
 
 const state = {
+	apiKey: "bcp_00000000000000000000000000009f2a",
+	humanLoopback: false,
 	envs: [
 		env("env_a1", "shop-us-01", { folder: "电商", tags: ["美区", "主号"], proxy: px("us.resi.example", 7890), runtime: run(9301), last_open_at: now - 23 * MIN, last_region: { ip: "203.0.113.7", country: "US", timezone: "America/Chicago" } }),
 		env("env_a2", "shop-us-02", { folder: "电商", tags: ["美区"], proxy: px("us.resi.example", 7890), last_open_at: now - 3 * 3600000, last_region: { ip: "203.0.113.9", country: "US", timezone: "America/New_York" } }),
@@ -43,8 +45,16 @@ const state = {
 		{ id: "px3", label: "日区机房", type: "socks5", host: "jp.dc.example", port: 1080, country: "JP", latency_ms: 96, checked_at: now - 20 * MIN },
 		{ id: "px4", label: "统一出口 (P)", type: "http", host: "127.0.0.1", port: 7890, country: "", latency_ms: 0, checked_at: 0 },
 	],
-	trash: [{ id: "env_t1", name: "旧号-已弃用", folder: "电商", deleted_at: now - 86400000 }],
-	logs: [],
+	trash: [env("env_t1", "旧号-已弃用", { folder: "电商", tags: ["美区"], deleted_at: now - 86400000 })],
+	logs: [
+		{ at: now - 5 * MIN, action: "env.start", detail: { id: "env_b1" } },
+		{ at: now - 12 * MIN, action: "env.start", detail: { id: "env_g1", lane: "agent", project: "crawler-a" } },
+		{ at: now - 23 * MIN, action: "env.start", detail: { id: "env_a1" } },
+		{ at: now - 3 * 3600000, action: "env.stop", detail: { id: "env_a2" } },
+		{ at: now - 86400000, action: "env.delete", detail: { id: "env_t1" } },
+	],
+	extensions: [{ id: "ext1", name: "uBlock Origin", path: "~/.bcp/extensions/ublock", categories: ["广告"], platforms: ["chromium"], bind_env_ids: ["env_a1", "env_a2"], created_at: now - 7 * 86400000 }],
+	templates: [{ id: "tpl1", name: "美区住宅 Win11", description: "美东时区, 英文, 1920x1080", fingerprint: { os: "Windows", timezone: "America/New_York", language: "en-US,en" }, proxy_strategy: {}, extensions: ["ext1"], launch: { urls: ["https://www.amazon.com"] }, created_at: now - 5 * 86400000 }],
 	seq: 1,
 };
 
@@ -195,7 +205,7 @@ async function api(method, path, body, q) {
 		}
 		if (method === "DELETE") {
 			state.envs = state.envs.filter((x) => x.id !== e.id);
-			state.trash.unshift({ id: e.id, name: e.name, folder: e.folder, deleted_at: Date.now() });
+			state.trash.unshift({ ...e, runtime: null, deleted_at: Date.now() });
 		}
 		return ok(e);
 	}
@@ -227,13 +237,21 @@ async function api(method, path, body, q) {
 	}
 	if (path === "/consistency/devices") return ok(REAL);
 	if (path === "/kernels") return ok({ kernels: [{ id: "cloak", label: "CloakBrowser 146", family: "blink", path: "/opt/cloak/chrome", available: true, default: true, envs: 7, features: { cdp: true, live_view: true, cookies: true, sandbox: true, proxy: true } }, { id: "camoufox", label: "Camoufox 135", family: "gecko", path: "", available: false, source: "missing", envs: 0 }], default: "cloak", inherit: { envs: 0, blink: "", gecko: "" } });
-	if (path === "/trash") return ok(state.trash);
-	if (path === "/orphans") return ok({ count: 0, list: [] });
-	if (path === "/logs") return ok(state.logs.slice(0, Number(q.get("limit") ?? 100)));
-	if (path === "/settings") return ok({ data_dir: "~/.bcp", api_port: 8325, cdp_base_port: 9300, api_key: "", default_headless: false, auto_cleanup: true, kernel_paths: { blink: "", gecko: "", webkit: "" } });
-	if (path === "/extensions") return ok({ list: [] });
-	if (path === "/templates") return ok({ list: [] });
-	if (path === "/access") return ok({ api_base: "http://127.0.0.1:8325/api/v1", key_set: true, key_preview: "bcp_****9f2a", mcp_url: "http://127.0.0.1:8325/mcp", projects: ["crawler-a"], human: { token_file: "~/.bcp/human.token" } });
+	if (path === "/trash") return ok({ list: state.trash });
+	if (path === "/orphans") return ok({ count: 1, orphans: [{ pid: 51234, debug_port: 9333, env_id: "env_c1", cmdline: "chromium --remote-debugging-port=9333 --user-data-dir=~/.bcp/profiles/env_c1" }] });
+	if (path === "/logs") return ok({ list: state.logs.slice(0, Number(q.get("limit") ?? 100)) });
+	if (path === "/settings" && method === "PUT") { if (body && "human_loopback" in body) state.humanLoopback = !!body.human_loopback; return ok({ human_loopback: state.humanLoopback }); }
+	if (path === "/settings") return ok({ human_loopback: state.humanLoopback, data_dir: "~/.bcp", api_port: 8325, cdp_base_port: 9300, api_key: state.apiKey, default_headless: false, auto_cleanup: true, kernel_paths: { blink: "", gecko: "", webkit: "" } });
+	if (path === "/extensions" && method === "GET") return ok({ list: state.extensions });
+	if (path === "/templates" && method === "GET") return ok({ list: state.templates });
+	if (path === "/access" && method === "GET") return ok({
+		base: "http://127.0.0.1:8325", api_key: state.apiKey, headers: { "x-api-key": "<api_key>", "x-bcp-project": "<project>" },
+		project_rule: "^[a-z0-9][a-z0-9_-]{0,63}$", agent_paths: ["/api/v1/environments", "/api/v1/consistency/*", "/api/v1/environments/{id}/* (only its own project)"],
+		mcp: { url: "http://127.0.0.1:8325/mcp", tools: ["list_environments", "create_environment", "start_environment", "stop_environment", "page_goto", "page_click", "page_type", "page_screenshot"] },
+		human_loopback: state.humanLoopback,
+		rules: ["x-api-key present means agent lane, x-bcp-lane: human is refused (403 lane_forbidden)", "agent lane needs x-bcp-project, missing gives 400 project_required", "agent sees and changes only browsers of its own project", "human lane is the console session cookie or the local token, never the api key"],
+	});
+	if (path === "/access/rotate-key" && method === "POST") { state.apiKey = "bcp_" + Math.random().toString(36).slice(2, 14) + "9f2a"; return ok({ api_key: state.apiKey }); }
 	return [404, { code: "not_found", msg: "mock 没有这个接口: " + method + " " + path }];
 }
 

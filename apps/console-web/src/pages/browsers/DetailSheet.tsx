@@ -370,7 +370,7 @@ function useEnvOps(env: Env, onChanged: () => void, onOpenEnv: (id: string) => v
 
 function exitText(m: ExitMark | undefined): string {
 	if (!m) return "本次打开后未检测到退出";
-	return new Date(m.ms).toLocaleTimeString() + (m.expected ? ", 主动停止或重启" : ", 意外退出");
+	return new Date(m.ms).toLocaleTimeString("zh-CN", { hour12: false }) + (m.expected ? ", 主动停止或重启" : ", 意外退出");
 }
 
 /**

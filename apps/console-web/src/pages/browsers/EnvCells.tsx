@@ -38,7 +38,7 @@ export function whenShort(ms: number | undefined): JSX.Element {
 	if (!ms) return <span>-</span>;
 	const d = new Date(ms);
 	const two = (n: number): string => String(n).padStart(2, "0");
-	return <span title={d.toLocaleString()}>{two(d.getMonth() + 1) + "-" + two(d.getDate()) + " " + two(d.getHours()) + ":" + two(d.getMinutes())}</span>;
+	return <span title={d.toLocaleString("zh-CN", { hour12: false })}>{two(d.getMonth() + 1) + "-" + two(d.getDate()) + " " + two(d.getHours()) + ":" + two(d.getMinutes())}</span>;
 }
 
 /** 位置: API 组带项目名, 再接文件夹 (空文件夹名写根目录). */
@@ -48,7 +48,7 @@ export function whereLabel(env: Env): string {
 
 /** 毫秒时间戳转本地时间, 0 写横线. */
 export function when(ms: number | undefined): string {
-	return ms ? new Date(ms).toLocaleString() : "-";
+	return ms ? new Date(ms).toLocaleString("zh-CN", { hour12: false }) : "-";
 }
 
 /** 名称格: 单行截断, title 给全文. 宽度由列 (w-full max-w-0) 决定, 吃掉其余列剩下的空间. */
