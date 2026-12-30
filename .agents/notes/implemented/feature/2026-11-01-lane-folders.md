@@ -14,7 +14,7 @@ Status: implemented
 ## Decision
 
 1. 判据唯一落点 `packages/lane/lane.py`:
-   - `decide(lane, token, project)` 判定请求属于哪条线. 人类线要本机令牌 (`~/.bcp/human.token`, 常量时间比较), 缺令牌 `human_token_required`. 其余一律按 Agent 线, 项目名不合法或缺失 `project_required`.
+   - `decide(lane, token, project)` 判定请求属于哪条线. 人类线要本机令牌 (`~/.config/hx-bcp/human.token`, 常量时间比较), 缺令牌 `human_token_required`. 其余一律按 Agent 线, 项目名不合法或缺失 `project_required`.
    - `may_operate(decision, env_lane, env_project, write)`: 人类读写人类环境, 只读 Agent 环境; Agent 只读写自己项目的环境.
    - `group_key(lane, project)`: 人类组键 `human`, API 组键 `agent:<project>`.
    - 头名常量 `HEADER_LANE` / `HEADER_PROJECT` / `HEADER_HUMAN_TOKEN` 也只在这里定义.

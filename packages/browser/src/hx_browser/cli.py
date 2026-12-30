@@ -29,6 +29,9 @@ def serve(host: str, port: int | None, reload: bool) -> int:
 
     port = port or settings_manager.load().api_port
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    import bcp_paths
+
+    bcp_paths.migrate_legacy()
     print(f"\n  HX-Browser listening on http://{host}:{port}")
     print(f"  API:    http://{host}:{port}/api/v1/status")
     print(f"  Web UI: http://{host}:{port}/")

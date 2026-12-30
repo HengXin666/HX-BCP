@@ -19,9 +19,9 @@ jobs:
         steps:
             - uses: actions/checkout@v4
             - uses: astral-sh/setup-uv@v4
-            - name: pytest
+            - name: pytest (临时 HOME 与 XDG_*, 跑完 HOME 根须为空)
               working-directory: packages/lane
-              run: uv run --with pytest pytest -q
+              run: ../../scripts/ci/home-guard.sh uv run --with pytest pytest -q -p no:cacheprovider
 
     browser-agent:
         name: 浏览器 Agent 接口 (契约 + 页面操作)
@@ -33,9 +33,9 @@ jobs:
             - uses: actions/checkout@v4
             - uses: astral-sh/setup-uv@v4
             - name: 接口契约无漂移 (docs/reference/openapi.json, mcp-tools.json)
-              run: uv run python scripts/export_contract.py --check
-            - name: pytest
-              run: uv run pytest -q tests/test_agent_page_api.py tests/test_lane_scope.py
+              run: ../../scripts/ci/home-guard.sh uv run python scripts/export_contract.py --check
+            - name: pytest (临时 HOME 与 XDG_*, 跑完 HOME 根须为空)
+              run: ../../scripts/ci/home-guard.sh uv run pytest -q -p no:cacheprovider tests/test_agent_page_api.py tests/test_lane_scope.py
 
     python:
         name: Python 静态检查
@@ -61,12 +61,22 @@ jobs:
             - uses: actions/setup-node@v4
               with:
                   node-version: 22
-            - name: pytest
+            - name: pytest (临时 HOME 与 XDG_*, 跑完 HOME 根须为空)
               working-directory: packages/browser
-              run: uv run pytest -q tests/test_consistency.py tests/test_consistency_api.py
+              run: ../../scripts/ci/home-guard.sh uv run pytest -q -p no:cacheprovider tests/test_consistency.py tests/test_consistency_api.py
             - name: claude-env score of fixed and generated profiles does not rise
               working-directory: packages/browser
               run: uv run python gate/consistency_claude.py --count 30 --egress US | tail -n 1
+
+    cache-proxy:
+        name: 缓存代理单测
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: astral-sh/setup-uv@v4
+            - name: pytest (临时 HOME 与 XDG_*, 跑完 HOME 根须为空)
+              working-directory: packages/cache-proxy
+              run: ../../scripts/ci/home-guard.sh uv run pytest -q -p no:cacheprovider tests/
 
     console:
         name: 控制台构建

@@ -20,14 +20,16 @@ DOCS = ROOT.parents[1] / "docs" / "reference"
 
 def render() -> dict[str, str]:
     """Contract files by name, generated from the app itself on an empty data dir."""
-    os.environ["HX_BROWSER_DATA_DIR"] = tempfile.mkdtemp(prefix="hxb-contract-")
     sys.path.insert(0, str(ROOT / "src"))
-    from hx_browser import api, mcp_tools
 
     def dump(obj) -> str:
         return json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
-    return {"openapi.json": dump(api.create_app().openapi()), "mcp-tools.json": dump(mcp_tools.tool_list())}
+    with tempfile.TemporaryDirectory(prefix="hxb-contract-") as data:
+        os.environ["HX_BROWSER_DATA_DIR"] = data
+        from hx_browser import api, mcp_tools
+
+        return {"openapi.json": dump(api.create_app().openapi()), "mcp-tools.json": dump(mcp_tools.tool_list())}
 
 
 def main(argv: list[str] | None = None) -> int:

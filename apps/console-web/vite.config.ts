@@ -8,7 +8,8 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 const PORT = 8940;
-const TOKEN_FILE = process.env.BCP_HUMAN_TOKEN_FILE ?? join(homedir(), ".bcp", "human.token");
+const CONFIG_HOME = process.env.XDG_CONFIG_HOME?.startsWith("/") ? process.env.XDG_CONFIG_HOME : join(homedir(), ".config");
+const TOKEN_FILE = process.env.BCP_HUMAN_TOKEN_FILE ?? join(CONFIG_HOME, "hx-bcp", "human.token");
 const OUT_DIR = fileURLToPath(new URL("../../packages/browser/src/hx_browser/web", import.meta.url));
 const SRC = fileURLToPath(new URL("./src", import.meta.url));
 const SELF_ORIGINS = new Set(["http://127.0.0.1:" + PORT, "http://localhost:" + PORT]);

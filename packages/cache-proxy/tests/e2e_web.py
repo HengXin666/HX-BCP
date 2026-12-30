@@ -9,7 +9,7 @@
   5. 带 token 时数据端点 401, 但页面本身仍 200 —— 浏览器发不出 Bearer,
      若连 HTML 都要 token, 用户只会看到白屏且不知道原因。
 """
-import json, os, shutil, sys, threading, time, urllib.error, urllib.request
+import json, os, shutil, sys, threading, time, urllib.error, urllib.request, tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
@@ -18,7 +18,8 @@ from hxcp import flows
 import hxcp.api as api
 import uvicorn
 
-CACHE = "/tmp/hxcp-web-e2e"
+_TMP = tempfile.TemporaryDirectory(prefix="hxcp-web-e2e-", ignore_cleanup_errors=True)
+CACHE = _TMP.name
 PORT = 43570
 TOKEN = "web-token"
 BODY = json.dumps({"user": "alice", "sig": "deadbeef" * 400})   # ~5.4KB, 会超过 8K? 不, 单独构造

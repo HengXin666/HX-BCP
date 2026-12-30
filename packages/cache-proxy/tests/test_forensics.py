@@ -8,6 +8,7 @@
 import json
 import os
 import sys
+import shutil
 import tempfile
 import time
 import unittest
@@ -20,6 +21,7 @@ from hxcp import flows  # noqa: E402
 class ForensicStoreTest(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp(prefix="hxcp-fx-")
+        self.addCleanup(shutil.rmtree, self.d, True)
 
     def ev(self, **kw):
         return flows.ForensicStore(self.d, enabled=True, **kw)
@@ -138,6 +140,7 @@ class FlowLogForensicTest(unittest.TestCase):
 
     def setUp(self):
         self.d = tempfile.mkdtemp(prefix="hxcp-fxlog-")
+        self.addCleanup(shutil.rmtree, self.d, True)
 
     def _rec(self, body):
         return {"kind": "flow", "verdict": "skip:no_store", "url": "https://api.test/v1/login",

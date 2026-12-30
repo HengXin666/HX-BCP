@@ -33,9 +33,10 @@ class HxcpRaceTest(unittest.TestCase):
         link._RUNNING.clear()
         self._save = mock.patch.object(link, "save_runtime", lambda: None)
         self._save.start()
-        Path("/tmp/hxcp-test").mkdir(parents=True, exist_ok=True)
+        cache = tempfile.TemporaryDirectory(prefix="hxcp-test-")
+        self.addCleanup(cache.cleanup)
         self._prep = mock.patch.object(
-            link, "prepare_cache_dir", return_value=Path("/tmp/hxcp-test")
+            link, "prepare_cache_dir", return_value=Path(cache.name)
         )
         self._prep.start()
         self.addCleanup(self._save.stop)

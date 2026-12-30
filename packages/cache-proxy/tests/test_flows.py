@@ -7,6 +7,7 @@
 import json
 import os
 import sys
+import shutil
 import tempfile
 import time
 import unittest
@@ -45,6 +46,7 @@ class TrimTest(unittest.TestCase):
 class FlowLogTest(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp(prefix="hxcp-flows-")
+        self.addCleanup(shutil.rmtree, self.d, True)
 
     def test_disabled_writes_nothing(self):
         fl = flows.FlowLog(self.d, enabled=False)

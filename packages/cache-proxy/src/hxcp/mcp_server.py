@@ -17,13 +17,16 @@ import os
 import sys
 
 from . import flows as flows_mod
+from . import paths
 from .store import Store
 
-DEFAULT_CACHE = os.path.expanduser("~/loli_data/hxcp")
+
+def _cache() -> str:
+    return paths.store_dir(os.environ.get("HXCP_CACHE"))
 
 
 def _store() -> Store:
-    return Store(os.environ.get("HXCP_CACHE", DEFAULT_CACHE))
+    return Store(_cache())
 
 
 def build_server():
@@ -173,7 +176,7 @@ def build_server():
     def set_tls_mode(host: str, mode: str) -> str:
         from . import proxy_rules
         try:
-            return json.dumps(proxy_rules.set_host(os.environ.get("HXCP_CACHE", DEFAULT_CACHE), host, mode),
+            return json.dumps(proxy_rules.set_host(_cache(), host, mode),
                               ensure_ascii=False)
         except ValueError as e:
             return "error: " + str(e)

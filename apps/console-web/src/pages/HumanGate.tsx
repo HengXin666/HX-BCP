@@ -68,7 +68,7 @@ export function HumanGate({ children }: { children: ReactNode }): JSX.Element {
 				<DialogHeader>
 					<DialogTitle>解锁人类通道</DialogTitle>
 					<DialogDescription>
-						本机终端运行 bcp-lane unlock-url 打开它打印的链接 (10 分钟有效), 或粘贴本机人类令牌 (cat ~/.bcp/human.token).
+						本机终端运行 bcp-lane unlock-url 打开它打印的链接 (10 分钟有效), 或粘贴本机人类令牌 (cat ~/.config/hx-bcp/human.token, 设了 XDG_CONFIG_HOME 就在它下面).
 						8325 校验后发 12 小时的 HttpOnly 会话, 页面脚本读不到, 令牌不保存. Agent 的 API 密钥在这里无效.
 					</DialogDescription>
 				</DialogHeader>

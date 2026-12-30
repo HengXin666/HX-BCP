@@ -35,7 +35,7 @@ function ExtDialog(props: { target: Edit; busy: boolean; onClose: () => void; on
 				</DialogHeader>
 				<div className="flex flex-col gap-3">
 					<Row label="名称"><Input value={name} onChange={(e) => setName(e.target.value)} /></Row>
-					<Row label="目录路径"><Input className="font-mono" value={path} placeholder="/home/hx/.bcp/extensions/ublock" onChange={(e) => setPath(e.target.value)} /></Row>
+					<Row label="目录路径"><Input className="font-mono" value={path} placeholder="/path/to/extensions/ublock" onChange={(e) => setPath(e.target.value)} /></Row>
 					<Row label="分类" hint="逗号或空格分隔"><Input value={cats} onChange={(e) => setCats(e.target.value)} /></Row>
 					<Row label="平台" hint="逗号或空格分隔, 如 google youtube"><Input value={plats} onChange={(e) => setPlats(e.target.value)} /></Row>
 				</div>

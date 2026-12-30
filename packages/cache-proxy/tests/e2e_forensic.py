@@ -10,7 +10,7 @@
 
 第 3 条必须逐字节比: 只断言"取到了东西"会漏掉编码/截断/半截写入。
 """
-import json, os, sys, time
+import json, os, sys, time, tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 from hxcp.launcher import launch
@@ -59,7 +59,8 @@ def serve_post(port):
     return srv
 
 PORT = int(os.environ.get("HXCP_FX_PORT", "43560"))
-BASE = "/tmp/hxcp-forensic-e2e"
+_TMP = tempfile.TemporaryDirectory(prefix="hxcp-forensic-e2e-", ignore_cleanup_errors=True)
+BASE = _TMP.name
 PAGE = "http://127.0.0.1:43561/api/sink"
 PAGE_HTML = "http://127.0.0.1:43561/"
 API_PORT = 43562
