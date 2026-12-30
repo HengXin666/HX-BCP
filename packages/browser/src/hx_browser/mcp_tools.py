@@ -30,7 +30,9 @@ SECRET_KEYS = {"password", "two_factor", "cookies"}
 MASK = "***"
 _STR = {"type": "string"}
 _BOOL = {"type": "boolean"}
+_INT = {"type": "integer"}
 ENV_ID = {"env_id": {**_STR, "description": "副本 id (env_xxx)"}}
+TARGET = {"target_id": {**_STR, "description": "标签页 id (list_pages), 空 = 第一个标签页"}}
 PROJECT = {"project": {**_STR, "description": "project name, lowercase letters digits and dash, 2..40, required on every call"}}
 _PROFILE_FIELDS = {
     "name": _STR,
@@ -92,7 +94,35 @@ TOOLS: dict[str, tuple[str, dict, list[str], str, str]] = {
     "list_folders": ("list folders of this project", {}, [], "GET", "/folders"),
     "create_folder": ("create a folder in this project", {"name": _STR}, ["name"], "POST", "/folders"),
     "hxcp_status": ("查询副本 hxcp 状态", ENV_ID, ["env_id"], "GET", "/environments/{env_id}/hxcp/status"),
+    "connect_info": ("CDP http/ws 地址和可复制的 Playwright, Puppeteer, Playwright MCP 配置", ENV_ID, ["env_id"], "GET",
+                     "/environments/{env_id}/connect"),
+    "list_pages": ("列出运行中副本的标签页 (target_id, url, title)", ENV_ID, ["env_id"], "GET", "/environments/{env_id}/pages"),
+    "page_navigate": ("在标签页打开网址并等加载完成; new_tab=true 新开标签页",
+                      {**ENV_ID, **TARGET, "url": _STR, "new_tab": _BOOL}, ["env_id", "url"], "POST",
+                      "/environments/{env_id}/page/navigate"),
+    "page_snapshot": ("读页面: url, 标题, 可见文本, 可交互元素及其 selector (给 page_click/page_type 用)",
+                      {**ENV_ID, **TARGET, "max_text": _INT}, ["env_id"], "GET", "/environments/{env_id}/page/snapshot"),
+    "page_click": ("按 CSS selector 用真实鼠标事件点击元素", {**ENV_ID, **TARGET, "selector": _STR}, ["env_id", "selector"],
+                   "POST", "/environments/{env_id}/page/click"),
+    "page_type": ("聚焦元素并输入文本; clear 先清空, submit 末尾回车",
+                  {**ENV_ID, **TARGET, "selector": _STR, "text": _STR, "clear": _BOOL, "submit": _BOOL},
+                  ["env_id", "selector", "text"], "POST", "/environments/{env_id}/page/type"),
+    "page_evaluate": ("在页面主世界执行 JS 表达式 (promise 会等待), 返回 JSON 值",
+                      {**ENV_ID, **TARGET, "expression": _STR}, ["env_id", "expression"], "POST",
+                      "/environments/{env_id}/page/evaluate"),
+    "page_screenshot": ("标签页截图, 返回图片; full_page=true 截整页", {**ENV_ID, **TARGET, "full_page": _BOOL}, ["env_id"],
+                        "GET", "/environments/{env_id}/screenshot"),
+    "set_cookies": ("向运行中的副本导入 cookie (CDP 列表, JSON, Netscape 或原始串), domains 只保留这些域",
+                    {**ENV_ID, "cookies": {"type": ["array", "string"]}, "domains": {"type": "array", "items": _STR}},
+                    ["env_id", "cookies"], "POST", "/environments/{env_id}/cookies"),
+    "get_storage": ("读当前标签页所在源的 localStorage 与 sessionStorage", {**ENV_ID, **TARGET}, ["env_id"], "GET",
+                    "/environments/{env_id}/storage"),
+    "set_storage": ("写当前标签页所在源的 localStorage 与 sessionStorage (先 page_navigate 到该源)",
+                    {**ENV_ID, **TARGET, "local": {"type": "object"}, "session": {"type": "object"}, "clear": _BOOL},
+                    ["env_id"], "PUT", "/environments/{env_id}/storage"),
 }  # fmt: skip
+QUERY_KEYS = ("search", "tag", "deleted", "network", "env_id", "target_id", "max_text", "full_page", "encoding")
+IMAGE_TOOLS = {"page_screenshot"}
 
 
 def tool_list() -> list[dict]:
@@ -146,11 +176,9 @@ async def call_tool(client: httpx.AsyncClient, name: str, args: dict) -> dict:
         return _result({"error": "彻底删除不可恢复, 需显式 confirm=true"}, True)
     url = "/api/v1" + path.format(**{k: str(v) for k, v in args.items()})
     headers = {lane.HEADER_PROJECT: str(args["project"])}  # agent lane, no default project
-    params = {
-        k: v
-        for k, v in args.items()
-        if k in ("search", "tag", "deleted", "network", "env_id")
-    }
+    params = {k: v for k, v in args.items() if k in QUERY_KEYS}
+    if name in IMAGE_TOOLS:
+        params["encoding"] = "base64"
     if method == "GET":
         r = await client.get(
             url,
@@ -171,6 +199,10 @@ async def call_tool(client: httpx.AsyncClient, name: str, args: dict) -> dict:
     failed = r.status_code >= 400 or (
         isinstance(data, dict) and data.get("code") not in (0, None)
     )
+    if name in IMAGE_TOOLS and not failed:
+        img = data.get("data") or {}
+        return {"content": [{"type": "image", "data": img.get("data", ""), "mimeType": img.get("mime", "image/png")}],
+                "isError": False}
     return _result(redact(data), failed)
 
 
