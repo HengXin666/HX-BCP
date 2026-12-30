@@ -17,7 +17,7 @@ from . import lane_guard
 KEY_HEADER = "x-api-key"
 GUARDED_PREFIXES = ("/api/", "/mcp", "/docs", "/redoc", "/openapi.json")
 OPEN_PATHS = {"/api/v1/lane/session", "/api/v1/status"}  # status is the health probe, same set as lane_guard.PUBLIC_PATHS
-WAIVING_PROOFS = {"loopback", "session", "token"}
+WAIVING_PROOFS = {"loopback", "session", "webx", "token"}
 KEY_BYTES = 24
 
 
@@ -33,7 +33,7 @@ def key_ok(request: Request, api_key: str) -> bool:
 
 
 def human_waiver(request: HTTPConnection) -> bool:
-    """True when the request is admitted to the human lane by loopback, console session cookie or local token."""
+    """True when the request is admitted to the human lane by loopback, console session cookie, HX-WebX header or local token."""
     if request.headers.get(lane.HEADER_LANE, "").strip().lower() != lane.HUMAN:
         return False
     d = lane_guard.decide_from(request)

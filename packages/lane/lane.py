@@ -25,6 +25,8 @@ TOKEN_BYTES = 24
 HEADER_LANE = "x-bcp-lane"
 HEADER_PROJECT = "x-bcp-project"
 HEADER_HUMAN_TOKEN = "x-bcp-human-token"
+HEADER_WEBX = "x-bcp-webx-human"
+WEBX_FILE = Path.home() / ".bcp" / "webx.secret"
 AGENT_GROUP_PREFIX = "agent:"
 SESSION_COOKIE = "bcp_human"
 SESSION_LABEL = b"bcp-console-session:"
@@ -76,6 +78,19 @@ def human_token_valid(token: str, path: Path | None = None) -> bool:
     if not expected or not token:
         return False
     return secrets.compare_digest(token, expected)
+
+
+def issue_webx_secret(path: Path | None = None) -> str:
+    """Generate the secret HX-WebX injects for its logged in sessions, write it to a local 0600 file only.
+
+    Agent Note: .agents/notes/implemented/feature/2026-12-30-webx-human-lane.md
+    """
+    return issue_human_token(path or WEBX_FILE)
+
+
+def webx_valid(value: str, path: Path | None = None) -> bool:
+    """True when the HX-WebX header equals the local webx secret, constant time, False without a secret."""
+    return human_token_valid(value, path or WEBX_FILE)
 
 
 def _session_mac(key: str, stamp: str) -> str:
@@ -184,7 +199,8 @@ def loopback_admitted(peer: str, host: str) -> bool:
 
 def decide(lane: str, token: str = "", project: str = "",
            path: Path | None = None, session: str = "", from_self: bool = False,
-           loopback: bool = False, agent_credential: bool = False) -> Decision:
+           loopback: bool = False, agent_credential: bool = False, webx: str = "",
+           webx_path: Path | None = None) -> Decision:
     """判定这次请求属于哪条通道, 是否放行.
 
     The lane is chosen by the x-bcp-lane header alone, loopback never switches a request into the
@@ -193,7 +209,9 @@ def decide(lane: str, token: str = "", project: str = "",
     audit["by"]:
       1. loopback: loopback_admitted(peer, host) computed by the caller from the socket peer,
       2. session: a valid console session cookie sent from a same-origin page (from_self),
-      3. token: the token header equals the local token.
+      3. webx: the x-bcp-webx-human header equals ~/.bcp/webx.secret, HX-WebX adds it only for its
+         password session requests and strips it from every other request,
+      4. token: the token header equals the local token.
     They are alternatives, not layers, so the order only decides what audit says.
     loopback is only passed True when the server enables settings.human_loopback (off by default,
     since every local script is a loopback peer). agent_credential (the request carries x-api-key)
@@ -206,6 +224,7 @@ def decide(lane: str, token: str = "", project: str = "",
                         audit={"lane": HUMAN, "at": time.time()})
     if want == HUMAN:
         by = ("loopback" if loopback else "session" if from_self and session_valid(session, path)
+              else "webx" if webx_valid(webx, webx_path)
               else "token" if human_token_valid(token, path) else "")
         if not by:
             return Decision(False, HUMAN, code="human_token_required",
@@ -254,6 +273,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest='cmd', required=True)
     sub.add_parser('issue', help='generate a new local human token, the old one stops working')
     sub.add_parser('check', help='report whether a local human token exists')
+    sub.add_parser('webx-issue', help='generate the HX-WebX secret, ~/.bcp/webx.secret, the old one stops working')
     url = sub.add_parser('unlock-url', help='print a console link valid for 10 minutes, the token is not in it')
     url.add_argument('--base', default='http://127.0.0.1:8325/', help='console address')
     args = parser.parse_args(argv)
@@ -261,6 +281,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == 'issue':
         issue_human_token(file)
         print(f'issued, file={file}, mode={oct(file.stat().st_mode & 0o777)}')
+        return 0
+    if args.cmd == 'webx-issue':
+        webx = args.path or WEBX_FILE
+        issue_webx_secret(webx)
+        print(f'issued, file={webx}, mode={oct(webx.stat().st_mode & 0o777)}')
         return 0
     if args.cmd == 'unlock-url':
         code = unlock_code(file)

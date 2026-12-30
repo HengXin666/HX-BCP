@@ -197,3 +197,29 @@ def test_mcp_requires_project(c):
     made = rpc({"name": "x", "project": "crawler-a"})
     data = json.loads(made["content"][0]["text"])["data"]
     assert made["isError"] is False and data["lane"] == "agent" and data["project"] == "crawler-a"
+
+
+@pytest.fixture
+def webx(tmp_path, monkeypatch):
+    file = tmp_path / "webx.secret"
+    monkeypatch.setattr(lane, "WEBX_FILE", file)
+    monkeypatch.setattr(lane, "TOKEN_FILE", tmp_path / "none.token")
+    return lane.issue_webx_secret(file)
+
+
+def test_webx_header_is_human_lane(c, webx):
+    head = {lane.HEADER_LANE: "human", lane.HEADER_WEBX: webx}
+    r = c.get(API + "/environments", headers=head)
+    assert r.status_code == 200 and r.json()["code"] == 0
+    s = c.get(API + "/lane/session", headers=head).json()["data"]
+    assert s["human"] is True and s["by"] == "webx"
+
+
+def test_wrong_webx_header_is_401(c, webx):
+    r = c.get(API + "/environments", headers={lane.HEADER_LANE: "human", lane.HEADER_WEBX: "forged"})
+    assert r.status_code == 401 and r.json()["code"] == "human_token_required"
+
+
+def test_webx_header_with_api_key_is_403(c, webx):
+    r = c.get(API + "/environments", headers={lane.HEADER_LANE: "human", lane.HEADER_WEBX: webx, **KEY})
+    assert r.status_code == 403 and r.json()["code"] == "lane_forbidden"
