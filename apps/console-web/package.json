@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@hx/ui": "https://github.com/HengXin666/HX-UI/releases/download/v2.31.0/hx-ui-2.31.0.tgz",
