@@ -23,6 +23,20 @@ jobs:
               working-directory: packages/lane
               run: uv run --with pytest pytest -q
 
+    browser-agent:
+        name: 浏览器 Agent 接口 (契约 + 页面操作)
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: packages/browser
+        steps:
+            - uses: actions/checkout@v4
+            - uses: astral-sh/setup-uv@v4
+            - name: 接口契约无漂移 (docs/reference/openapi.json, mcp-tools.json)
+              run: uv run python scripts/export_contract.py --check
+            - name: pytest
+              run: uv run pytest -q tests/test_agent_page_api.py tests/test_lane_scope.py
+
     python:
         name: Python 静态检查
         runs-on: ubuntu-latest

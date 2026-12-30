@@ -1,0 +1,929 @@
+[
+  {
+    "description": "列出副本 (搜索名称/备注/标签, 按标签筛选, deleted=true 看最近删除)",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "deleted": {
+          "type": "boolean"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        },
+        "search": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "type": "object"
+    },
+    "name": "list_profiles"
+  },
+  {
+    "description": "读取副本详情 (含运行态与 CDP 端点)",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "get_profile"
+  },
+  {
+    "description": "新建副本",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "folder": {
+          "description": "folder inside this project, empty means the project root",
+          "type": "string"
+        },
+        "kernel": {
+          "description": "cloak/chrome/chromium/edge/brave/firefox/librewolf",
+          "type": "string"
+        },
+        "leak_ack": {
+          "description": "有意放开的泄漏面 webrtc_real / host_loopback; 不填 = 默认防泄漏, 放开却不填会被拒绝",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "prefs": {
+          "description": "副本偏好, 字段见 GET /api/v1/environments/{id}/prefs",
+          "type": "object"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        },
+        "proxy_link": {
+          "description": "socks5://user:pass@host:port / hxpxy://身份 / direct / system",
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "project",
+        "name"
+      ],
+      "type": "object"
+    },
+    "name": "create_profile"
+  },
+  {
+    "description": "修改副本 (运行中修改代理/偏好会显示待重启)",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "folder": {
+          "description": "folder inside this project, empty means the project root",
+          "type": "string"
+        },
+        "kernel": {
+          "description": "cloak/chrome/chromium/edge/brave/firefox/librewolf",
+          "type": "string"
+        },
+        "leak_ack": {
+          "description": "有意放开的泄漏面 webrtc_real / host_loopback; 不填 = 默认防泄漏, 放开却不填会被拒绝",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "prefs": {
+          "description": "副本偏好, 字段见 GET /api/v1/environments/{id}/prefs",
+          "type": "object"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        },
+        "proxy_link": {
+          "description": "socks5://user:pass@host:port / hxpxy://身份 / direct / system",
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "update_profile"
+  },
+  {
+    "description": "启动副本, 返回 runtime.cdp_http 供 CDP 客户端接管",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "start_profile"
+  },
+  {
+    "description": "关闭副本",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "stop_profile"
+  },
+  {
+    "description": "重启副本 (应用待重启的设置)",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "restart_profile"
+  },
+  {
+    "description": "定位副本窗口 (激活并置前)",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "focus_window"
+  },
+  {
+    "description": "检测网络/语言/时区/时钟/WebRTC/DNS/字体等",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "network": {
+          "type": "boolean"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "check_profile"
+  },
+  {
+    "description": "按项或一键修复 (修改前自动备份, 可按记录恢复); items 为空 = 全部可修复项",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "repair_profile"
+  },
+  {
+    "description": "修复记录",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "type": "object"
+    },
+    "name": "list_repairs"
+  },
+  {
+    "description": "按修复记录恢复 (副本需已关闭)",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        },
+        "record_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "record_id"
+      ],
+      "type": "object"
+    },
+    "name": "restore_repair"
+  },
+  {
+    "description": "在运行中的副本里读取网页实际看到的指纹值",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "fingerprint_check"
+  },
+  {
+    "description": "比较电脑时间与 HTTPS 服务端时间 (容差 2 分钟)",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "check_clock"
+  },
+  {
+    "description": "移至最近删除 (可恢复)",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "delete_profile"
+  },
+  {
+    "description": "从最近删除恢复",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "restore_profile"
+  },
+  {
+    "description": "彻底删除 (不可恢复, 清理数据与代理凭据); 需 confirm=true 且副本已在最近删除",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "confirm": {
+          "type": "boolean"
+        },
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id",
+        "confirm"
+      ],
+      "type": "object"
+    },
+    "name": "purge_profile"
+  },
+  {
+    "description": "列出可用浏览器内核与沙箱能力",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "type": "object"
+    },
+    "name": "list_kernels"
+  },
+  {
+    "description": "解析代理链接 (兼容 upstream-proxy), 不回显密码",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "link": {
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "link"
+      ],
+      "type": "object"
+    },
+    "name": "parse_proxy"
+  },
+  {
+    "description": "为运行中的副本挂载 hxcp 缓存代理",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "start_hxcp"
+  },
+  {
+    "description": "停止副本的 hxcp 缓存代理",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "stop_hxcp"
+  },
+  {
+    "description": "list folders of this project",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "type": "object"
+    },
+    "name": "list_folders"
+  },
+  {
+    "description": "create a folder in this project",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "name"
+      ],
+      "type": "object"
+    },
+    "name": "create_folder"
+  },
+  {
+    "description": "查询副本 hxcp 状态",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "hxcp_status"
+  },
+  {
+    "description": "CDP http/ws 地址和可复制的 Playwright, Puppeteer, Playwright MCP 配置",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "connect_info"
+  },
+  {
+    "description": "列出运行中副本的标签页 (target_id, url, title)",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "list_pages"
+  },
+  {
+    "description": "在标签页打开网址并等加载完成; new_tab=true 新开标签页",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "new_tab": {
+          "type": "boolean"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        },
+        "target_id": {
+          "description": "标签页 id (list_pages), 空 = 第一个标签页",
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id",
+        "url"
+      ],
+      "type": "object"
+    },
+    "name": "page_navigate"
+  },
+  {
+    "description": "读页面: url, 标题, 可见文本, 可交互元素及其 selector (给 page_click/page_type 用)",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "max_text": {
+          "type": "integer"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        },
+        "target_id": {
+          "description": "标签页 id (list_pages), 空 = 第一个标签页",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "page_snapshot"
+  },
+  {
+    "description": "按 CSS selector 用真实鼠标事件点击元素",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        },
+        "selector": {
+          "type": "string"
+        },
+        "target_id": {
+          "description": "标签页 id (list_pages), 空 = 第一个标签页",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id",
+        "selector"
+      ],
+      "type": "object"
+    },
+    "name": "page_click"
+  },
+  {
+    "description": "聚焦元素并输入文本; clear 先清空, submit 末尾回车",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "clear": {
+          "type": "boolean"
+        },
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        },
+        "selector": {
+          "type": "string"
+        },
+        "submit": {
+          "type": "boolean"
+        },
+        "target_id": {
+          "description": "标签页 id (list_pages), 空 = 第一个标签页",
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id",
+        "selector",
+        "text"
+      ],
+      "type": "object"
+    },
+    "name": "page_type"
+  },
+  {
+    "description": "在页面主世界执行 JS 表达式 (promise 会等待), 返回 JSON 值",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "expression": {
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        },
+        "target_id": {
+          "description": "标签页 id (list_pages), 空 = 第一个标签页",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id",
+        "expression"
+      ],
+      "type": "object"
+    },
+    "name": "page_evaluate"
+  },
+  {
+    "description": "标签页截图, 返回图片; full_page=true 截整页",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "full_page": {
+          "type": "boolean"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        },
+        "target_id": {
+          "description": "标签页 id (list_pages), 空 = 第一个标签页",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "page_screenshot"
+  },
+  {
+    "description": "向运行中的副本导入 cookie (CDP 列表, JSON, Netscape 或原始串), domains 只保留这些域",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "cookies": {
+          "type": [
+            "array",
+            "string"
+          ]
+        },
+        "domains": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id",
+        "cookies"
+      ],
+      "type": "object"
+    },
+    "name": "set_cookies"
+  },
+  {
+    "description": "读当前标签页所在源的 localStorage 与 sessionStorage",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        },
+        "target_id": {
+          "description": "标签页 id (list_pages), 空 = 第一个标签页",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "get_storage"
+  },
+  {
+    "description": "写当前标签页所在源的 localStorage 与 sessionStorage (先 page_navigate 到该源)",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "clear": {
+          "type": "boolean"
+        },
+        "env_id": {
+          "description": "副本 id (env_xxx)",
+          "type": "string"
+        },
+        "local": {
+          "type": "object"
+        },
+        "project": {
+          "description": "project name, lowercase letters digits and dash, 2..40, required on every call",
+          "type": "string"
+        },
+        "session": {
+          "type": "object"
+        },
+        "target_id": {
+          "description": "标签页 id (list_pages), 空 = 第一个标签页",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "env_id"
+      ],
+      "type": "object"
+    },
+    "name": "set_storage"
+  }
+]

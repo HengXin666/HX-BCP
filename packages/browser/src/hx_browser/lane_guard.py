@@ -33,6 +33,7 @@ AGENT_PATHS = {
     "/api/v1/proxies/parse",
     "/api/v1/clock",
     "/api/v1/skill",
+    "/api/v1/connect",
 }
 AGENT_PREFIXES = ("/api/v1/folders", "/api/v1/consistency/")
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}

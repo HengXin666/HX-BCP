@@ -12,7 +12,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from . import (api_access, api_cache, api_env_ops, api_envs, api_fingerprint, api_folders, api_hxcp, api_kernels, api_key_gate, api_lane,
+from . import (api_access, api_connect, api_page, api_cache, api_env_ops, api_envs, api_fingerprint, api_folders, api_hxcp, api_kernels, api_key_gate, api_lane,
                api_live, api_packs, api_profiles, api_resources, api_system, hxcp_link, lane_guard, mcp_http,
                profile_ops, relay, site_checks)
 from . import api_consistency
@@ -59,6 +59,8 @@ def create_app() -> FastAPI:
     app.include_router(api_lane.router)  # console session cookie of the human lane
     app.include_router(api_cache.router)  # cache proxy stats for the console
     app.include_router(api_access.router)  # external access card and key rotation, human lane only
+    app.include_router(api_page.router)  # page operations over CDP for agents
+    app.include_router(api_connect.router)  # copyable Playwright, Puppeteer and MCP configs
     mcp_http.mount(app)  # MCP Streamable HTTP: POST /mcp (stdio 版见 mcp_server.py)
 
     app.middleware("http")(lane_guard.middleware)  # lane admission, runs inside the api key check
