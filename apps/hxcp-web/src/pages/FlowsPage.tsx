@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { Download, RefreshCw } from "lucide-react";
-import { Badge, Button, Card, DataTable, EmptyState, Input, NativeSelect, NativeSelectOption, PageHeader, Switch } from "@hx/ui";
+import { Badge, Button, Card, DataTable, EmptyState, Input, NativeSelect, NativeSelectOption, PageTitle, Switch } from "../ui";
 import { api, type Flow } from "../lib/api";
 import { clock, splitUrl } from "../lib/format";
 import { usePoll } from "../lib/hooks";
@@ -90,7 +90,7 @@ export function FlowsPage(props: { query: URLSearchParams; onQuery: (q: Record<s
 
 	return (
 		<div className="flex min-w-0 flex-col gap-4">
-			<PageHeader
+			<PageTitle
 				title="抓包"
 				desc="每个请求一行. 隧道连接只记 CONNECT, 想看明文去 主机与 TLS 把 host 切到解密."
 				right={
@@ -211,6 +211,6 @@ export function FlowsPage(props: { query: URLSearchParams; onQuery: (q: Record<s
 
 function StatusText({ s }: { s?: number }): JSX.Element {
 	const v = Number(s ?? 0);
-	const cls = !v ? "text-muted-foreground" : v < 300 ? "text-success" : v < 400 ? "text-link" : v < 500 ? "text-warning" : "text-destructive";
+	const cls = !v ? "text-muted-foreground" : v < 300 ? "text-success" : v < 400 ? "text-primary" : v < 500 ? "text-warning" : "text-destructive";
 	return <span className={"font-mono " + cls}>{v || "-"}</span>;
 }

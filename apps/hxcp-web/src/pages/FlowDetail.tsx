@@ -1,7 +1,7 @@
 /** 抓包详情: 关键字段, 复制为 curl / fetch, 头 / 请求体 / 原始 JSON 页签. 敏感头标红, 它们是分析时最想看的. */
 import { useEffect, useState, type JSX } from "react";
 import { Copy, Filter } from "lucide-react";
-import { Alert, AlertDescription, Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Tabs, TabsContent, TabsList, TabsTrigger, toast } from "@hx/ui";
+import { Alert, AlertDescription, Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Tabs, TabsContent, TabsList, TabsTrigger, toast } from "../ui";
 import { api, type Flow } from "../lib/api";
 import { bytes, copyText, splitUrl } from "../lib/format";
 import { Snippet } from "./Snippet";
@@ -16,7 +16,7 @@ function Headers({ obj }: { obj?: Record<string, string> }): JSX.Element {
 		<dl className="grid grid-cols-[minmax(120px,32%)_1fr] gap-x-3 gap-y-1 font-mono t-aux">
 			{keys.map((k) => (
 				<div key={k} className="contents">
-					<dt className={"break-all " + (HOT.has(k.toLowerCase()) ? "text-destructive" : "text-link")}>{k}</dt>
+					<dt className={"break-all " + (HOT.has(k.toLowerCase()) ? "text-destructive" : "text-primary")}>{k}</dt>
 					<dd className="m-0 break-all">{obj?.[k]}</dd>
 				</div>
 			))}
@@ -98,12 +98,12 @@ export function FlowDetail(props: { flow: Flow | null; onHost: (h: string) => vo
 					</Alert>
 				) : null}
 				<Tabs defaultValue="curl">
-					<TabsList variant="underline">
-						<TabsTrigger value="curl" variant="underline">curl</TabsTrigger>
-						<TabsTrigger value="req" variant="underline">请求头</TabsTrigger>
-						<TabsTrigger value="resp" variant="underline">响应头</TabsTrigger>
-						<TabsTrigger value="body" variant="underline">请求体</TabsTrigger>
-						<TabsTrigger value="raw" variant="underline">JSON</TabsTrigger>
+					<TabsList variant="line">
+						<TabsTrigger value="curl">curl</TabsTrigger>
+						<TabsTrigger value="req">请求头</TabsTrigger>
+						<TabsTrigger value="resp">响应头</TabsTrigger>
+						<TabsTrigger value="body">请求体</TabsTrigger>
+						<TabsTrigger value="raw">JSON</TabsTrigger>
 					</TabsList>
 					<TabsContent value="curl" className="pt-3">
 						<Snippet code={asCurl(r)} />

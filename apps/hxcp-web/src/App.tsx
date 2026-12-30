@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { Activity, Database, Gauge, Globe, PlugZap } from "lucide-react";
-import { NavTabs, type NavTabItem } from "@hx/ui";
+import { NavTabs, type NavTabItem } from "./ui";
 import { useRoute } from "./lib/route";
 import { AccessPage } from "./pages/AccessPage";
 import { CachePage } from "./pages/CachePage";
@@ -36,7 +36,7 @@ export function App(): JSX.Element {
 	return (
 		<div className="flex min-h-dvh w-full flex-col">
 			<Topbar stats={stats.data} error={stats.error} />
-			<nav className="border-b border-border-muted px-3 md:px-6">
+			<nav className="border-b border-border px-3 md:px-6">
 				<NavTabs items={NAV} value={page} onChange={(id) => go(id)} />
 			</nav>
 			<main className="min-w-0 flex-1 px-3 py-4 md:px-6 md:py-6">

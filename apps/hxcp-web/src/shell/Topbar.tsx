@@ -1,7 +1,7 @@
 /** 顶栏: 品牌, 引擎状态点 (运行实例数), 缓存规模与累计已省, 主题切换. */
 import type { JSX } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { Button, StateDot, Tooltip, TooltipContent, TooltipTrigger } from "@hx/ui";
+import { Button, StateDot, Tooltip, TooltipContent, TooltipTrigger } from "../ui";
 import type { Stats } from "../lib/api";
 import { bytes } from "../lib/format";
 import { THEME_LABEL, useTheme, type ThemeMode } from "../lib/theme";
@@ -17,7 +17,7 @@ export function Topbar(props: { stats: Stats | null; error: string }): JSX.Eleme
 	const state = props.error ? "API 不可达" : on ? "运行中 " + (s?.running ?? 1) + " 个实例" : "引擎 " + (s?.engine_state ?? "-");
 	const Icon = ICON[mode];
 	return (
-		<header className="topbar sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border-muted px-3 md:px-6">
+		<header className="topbar sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border px-3 md:px-6">
 			<div className="flex items-baseline gap-2">
 				<span className="t-section">hxcp</span>
 				<span className="t-aux text-muted-foreground">缓存代理</span>

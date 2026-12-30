@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { ConfirmDialogHost, Toaster, TooltipProvider } from "@hx/ui";
+import { ConfirmHost, Toaster, TooltipProvider } from "./ui";
 import "./styles.css";
 import { App } from "./App";
 import { applyTheme } from "./lib/theme";
@@ -13,7 +13,7 @@ createRoot(host).render(
 	<StrictMode>
 		<TooltipProvider>
 			<App />
-			<ConfirmDialogHost />
+			<ConfirmHost />
 			<Toaster />
 		</TooltipProvider>
 	</StrictMode>,

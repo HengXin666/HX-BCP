@@ -10,7 +10,7 @@ import {
 	Input,
 	NativeSelect,
 	NativeSelectOption,
-	PageHeader,
+	PageTitle,
 	Sheet,
 	SheetContent,
 	SheetDescription,
@@ -18,7 +18,7 @@ import {
 	SheetTitle,
 	confirmDialog,
 	toast,
-} from "@hx/ui";
+} from "../ui";
 import { api, type Entry } from "../lib/api";
 import { bytes, clock, copyText } from "../lib/format";
 import { usePoll } from "../lib/hooks";
@@ -48,7 +48,7 @@ export function CachePage(): JSX.Element {
 
 	return (
 		<div className="flex min-w-0 flex-col gap-4">
-			<PageHeader
+			<PageTitle
 				title="缓存"
 				desc="所有浏览器共用的内容寻址缓存库. 命中次数是历史累计."
 				right={

@@ -3,7 +3,7 @@
  * 解密会改变上游看到的握手, 页首写明代价; 全部解密要二次确认.
  */
 import { useMemo, useState, type JSX } from "react";
-import { Alert, AlertDescription, AlertTitle, Badge, Button, ButtonGroup, Card, DataTable, EmptyState, Input, PageHeader, Switch, confirmDialog, toast } from "@hx/ui";
+import { Alert, AlertDescription, AlertTitle, Badge, Button, ButtonGroup, Card, DataTable, EmptyState, Input, PageTitle, Switch, confirmDialog, toast } from "../ui";
 import { api, type HostRow, type TlsMode } from "../lib/api";
 import { bytes } from "../lib/format";
 import { usePoll } from "../lib/hooks";
@@ -61,7 +61,7 @@ export function HostsPage(): JSX.Element {
 
 	return (
 		<div className="flex min-w-0 flex-col gap-4">
-			<PageHeader
+			<PageTitle
 				title="主机与 TLS"
 				desc="按 host 后缀决定 HTTPS 是隧道还是解密. 规则文件热加载, 控制台, CLI, MCP 改的是同一份."
 				right={

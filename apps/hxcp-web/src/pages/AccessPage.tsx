@@ -14,12 +14,12 @@ import {
 	CardTitle,
 	DataTable,
 	EmptyState,
-	PageHeader,
+	PageTitle,
 	StatCard,
 	StatGrid,
-	Stepper,
+	Steps,
 	toast,
-} from "@hx/ui";
+} from "../ui";
 import { api, type Listener } from "../lib/api";
 import { copyText } from "../lib/format";
 import { usePoll } from "../lib/hooks";
@@ -58,7 +58,7 @@ export function AccessPage(): JSX.Element {
 
 	return (
 		<div className="flex min-w-0 flex-col gap-6">
-			<PageHeader title="接入" desc="任何能配代理的浏览器, 程序, Agent 指向下面的入口即可, 所有入口共用一份缓存." />
+			<PageTitle title="接入" desc="任何能配代理的浏览器, 程序, Agent 指向下面的入口即可, 所有入口共用一份缓存." />
 			<StatGrid columns={3}>
 				<StatCard
 					label="代理入口"
@@ -116,7 +116,7 @@ export function AccessPage(): JSX.Element {
 						<CardTitle>证书 (只在解密时需要)</CardTitle>
 						<CardDescription>
 							{a.ca.exists ? (
-								<a className="text-link underline-offset-4 hover:underline" href="ca.crt" download="hxcp-ca.pem">
+								<a className="text-primary underline-offset-4 hover:underline" href="ca.crt" download="hxcp-ca.pem">
 									下载 hxcp-ca.pem
 								</a>
 							) : (
@@ -125,7 +125,7 @@ export function AccessPage(): JSX.Element {
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
-						<Stepper orientation="vertical" current={-1} steps={CA_STEPS.map((s, i) => ({ id: String(i), title: s.title, description: s.description, status: "pending" as const }))} />
+						<Steps orientation="vertical" items={CA_STEPS.map((s, i) => ({ value: String(i), title: s.title, description: s.description, status: "todo" as const }))} />
 					</CardContent>
 				</Card>
 				<Card>
